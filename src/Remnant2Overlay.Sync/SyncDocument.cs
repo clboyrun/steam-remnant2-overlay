@@ -117,7 +117,15 @@ public sealed record ZoneSnapshot(string World, string Story, bool StoryFinished
 /// <param name="Connections">Names of the areas its doors lead to; null from an overlay that didn't send them yet.</param>
 /// <param name="IsCheckpoint">The last checkpoint is in this area.</param>
 public sealed record LocationSnapshot(string Name, List<string> WorldStones, List<SourceSnapshot> Sources,
-    List<string>? Connections = null, bool IsCheckpoint = false);
+    List<string>? Connections = null, bool IsCheckpoint = false, PlanSnapshot? Plan = null);
+
+/// <summary>An area's floor plan in m from the top left, north up. The trail is in SVG's path notation.</summary>
+public sealed record PlanSnapshot(double Width, double Height, List<PlanRoomSnapshot> Rooms, string Trail, List<PlanItemSnapshot> Items,
+    double? LatestX, double? LatestY);
+
+public sealed record PlanRoomSnapshot(double X, double Y, double Size, List<string> Labels);
+
+public sealed record PlanItemSnapshot(string? Id, string Name, double X, double Y);
 
 public sealed record SourceSnapshot(string Name, string Kind, List<RunItemSnapshot> Items);
 

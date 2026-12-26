@@ -1,0 +1,63 @@
+@* The floor plan of an area: its rooms, where the character walked, and its items numbered and listed below. *@
+
+@{
+    var items = Plan.Items.Select(i => (Item: i, Info: i.Id is null ? null : Collection.ById(i.Id)))
+        .Select(i => (i.Item, i.Info, IsNew: IsNew(i.Item.Id, i.Info)))
+        .OrderByDescending(i => i.IsNew).ToList();
+    var places = Plan.Rooms.Where(r => r.Labels.Count > 0).ToList();
+    // Sizes on the plan are in m, so text and dots follow from how many m fit across a phone.
+    double unit = Math.Max(Plan.Width, Plan.Height * 0.8) / 360;
+}
+<div class="floor-plan">
+    <svg viewBox="0 0 @Num(Plan.Width) @Num(Plan.Height)" role="img" aria-label="Floor plan of @Area">
+        @foreach (var room in Plan.Rooms)
+        {
+            <rect class="room" x="@Num(room.X)" y="@Num(room.Y)" width="@Num(room.Size)" height="@Num(room.Size)" stroke-width="@Num(unit)" />
+        }
+        <path class="walked" d="@Plan.Trail" />
+        <path class="trail" d="@Plan.Trail" stroke-width="@Num(1.5 * unit)" />
+        @for (int i = 0; i < places.Count; i++)
+        {
+            @((MarkupString)$"<text class=\"label\" x=\"{Num(places[i].X + 4 * unit)}\" y=\"{Num(places[i].Y + 13 * unit)}\" font-size=\"{Num(12 * unit)}\">{(char)('A' + i)}</text>")
+        }
+        @if (Plan.LatestX is { } x && Plan.LatestY is { } y) { <circle class="latest" cx="@Num(x)" cy="@Num(y)" r="@Num(5 * unit)" /> }
+        @for (int i = 0; i < items.Count; i++)
+        {
+            var (item, _, isNew) = items[i];
+            <circle class="spot @(isNew ? "new" : "")" cx="@Num(item.X)" cy="@Num(item.Y)" r="@Num(9 * unit)" />
+            @((MarkupString)$"<text class=\"number {(isNew ? "new" : "")}\" x=\"{Num(item.X)}\" y=\"{Num(item.Y + 4 * unit)}\" font-size=\"{Num(11 * unit)}\">{i + 1}</text>")
+        }
+    </svg>
+    <p class="muted small">North is up. The line is where you walked, and the green dot is the last new spot you reached. Squares are the rooms that rolled, with letters for doors and world stones.</p>
+    @if (items.Count == 0) { <p class="muted small">No items with a known spot are left here.</p> }
+    <ol>
+        @foreach (var (item, info, isNew) in items)
+        {
+            <li class="@(isNew ? "s-available" : "muted")">
+                @if (info is null) { @item.Name }
+                else { <button @onclick="() => OpenItem.InvokeAsync(info.Id)">@item.Name</button> }
+            </li>
+        }
+    </ol>
+    <ol class="places">
+        @foreach (var place in places) { <li>@string.Join(", ", place.Labels)</li> }
+    </ol>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Collection Collection { get; set; } = null!;
+    [Parameter, EditorRequired] public PlanSnapshot Plan { get; set; } = null!;
+    [Parameter, EditorRequired] public string Area { get; set; } = "";
+    [Parameter] public EventCallback<string> OpenItem { get; set; }
+
+    // A quest item is worth getting unless everything it's for is there already.
+    private bool IsNew(string? id, ItemInfo? item)
+    {
+        if (id is null) return false;
+        if (item is not null) return !Collection.Owned(item);
+        var opens = Collection.Db.Chains.OpensUp(id, Collection.Has);
+        return opens.Count == 0 || opens.Any(s => s.Met != true);
+    }
+
+    private static string Num(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

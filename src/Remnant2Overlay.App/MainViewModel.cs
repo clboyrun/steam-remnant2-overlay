@@ -53,6 +53,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _showRunView;
     private bool _showAreaView;
     private bool _showMapView;
+    private PlanView? _currentPlan, _shownPlan;
     private string _areaTitle = "";
     private string _areaNote = "";
     private ItemDetails? _details;
@@ -84,6 +85,25 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<RunNode> RunTree { get; } = [];
     public ObservableCollection<RunNode> AreaTree { get; } = [];
     public ObservableCollection<MapZone> AreaMap { get; } = [];
+
+    /// <summary>Floor plan of the area with the last checkpoint.</summary>
+    public PlanView? CurrentPlan { get => _currentPlan; private set => Set(ref _currentPlan, value); }
+
+    /// <summary>Floor plan shown over the area map: the one picked there, or the current area's.</summary>
+    public PlanView? ShownPlan { get => _shownPlan; private set => Set(ref _shownPlan, value); }
+
+    public void ShowPlan(RunLocation location) => ShownPlan = PlanOf(location) ?? ShownPlan;
+
+    private PlanView? PlanOf(RunLocation location) => location.Plan is not { } plan ? null
+        : new PlanView(location.Name, CurrentRun?.Area?.Location == location.Name, plan, item =>
+        {
+            var tile = item.Id is null ? null : Tiles.FirstOrDefault(t => t.Item.Id == item.Id);
+            if (tile is not null) return (!tile.Owned, tile.Owned ? "You already have it" : tile.Item.HowToGet ?? "");
+            var opens = item.Id is null ? [] : _db.Chains.OpensUp(item.Id, Has);
+            // A quest item is worth getting unless everything it's for is there already.
+            return (item.Id is not null && (opens.Count == 0 || opens.Any(s => s.Met != true)),
+                string.Join(Environment.NewLine, opens.Select(s => $"{new string(' ', s.Depth * 4)}opens up {s.Name}")));
+        });
     public ObservableCollection<RunChoice> Runs { get; } = [];
 
     public IReadOnlyList<CategoryFilter> Categories { get; } =
@@ -662,7 +682,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void BuildAreaMap()
     {
         AreaMap.Clear();
+        string? shown = ShownPlan?.Title;
+        CurrentPlan = ShownPlan = null;
         if (CurrentCharacter is not { } character || CurrentRun is not { } run) return;
+        var withPlan = run.Zones.SelectMany(z => z.Locations).Where(l => l.Plan is not null).ToList();
+        if (withPlan.FirstOrDefault(l => l.Name == run.Area?.Location) is { } current) CurrentPlan = PlanOf(current);
+        ShownPlan = withPlan.FirstOrDefault(l => l.Name == shown) is { } same ? PlanOf(same) : CurrentPlan ?? (withPlan.Count > 0 ? PlanOf(withPlan[0]) : null);
         var tilesById = Tiles.ToDictionary(t => t.Item.Id);
 
         foreach (var zone in run.Zones)

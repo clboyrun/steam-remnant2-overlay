@@ -24,10 +24,13 @@ public sealed class MapBox(AreaBox at, RunLocation location, bool isHere, IReadO
     public IReadOnlyList<MapRow> Rows => rows;
     /// <summary>Doors to areas that aren't in this world's map.</summary>
     public string? LeadsOut => leadsOut;
+    /// <summary>The area with its floor plan, when there is one to show.</summary>
+    public RunLocation Location => location;
+    public bool HasPlan => location.Plan is not null;
     public string? Footer => footer;
 
     public static double HeightFor(RunLocation location, bool isHere, int rows, string? leadsOut, string? footer) =>
-        Padding + TitleHeight + (rows + (isHere ? 1 : 0) + (StonesOf(location) is null ? 0 : 1) + (leadsOut is null ? 0 : 1) + (footer is null ? 0 : 1)) * RowHeight;
+        Padding + TitleHeight + (rows + (isHere ? 1 : 0) + (StonesOf(location) is null ? 0 : 1) + (leadsOut is null ? 0 : 1) + (footer is null ? 0 : 1) + (location.Plan is null ? 0 : 1)) * RowHeight;
 
     private static string? StonesOf(RunLocation location) =>
         location.WorldStones.Count == 0 ? null : "World stone: " + string.Join(", ", location.WorldStones);

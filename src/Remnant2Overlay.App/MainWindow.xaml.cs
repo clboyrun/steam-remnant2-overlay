@@ -297,6 +297,18 @@ public partial class MainWindow : Window
         if (e.NewValue is RunNode { ItemId: { } id }) _vm.ShowDetails(id);
     }
 
+    private void PlanItem_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: PlanItemView { ItemId: { } id } }) _vm.ShowDetails(id);
+    }
+
+    private void ShowPlan_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: MapBox box }) return;
+        _vm.ShowPlan(box.Location);
+        AreaMapScroll.ScrollToHome();
+    }
+
     private void MapRow_Click(object sender, MouseButtonEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: MapRow { ItemId: { } id } }) _vm.ShowDetails(id);

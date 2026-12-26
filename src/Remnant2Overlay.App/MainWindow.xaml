@@ -15,6 +15,7 @@
         <SolidColorBrush x:Key="OwnedBrush" Color="#5FAF6A" />
         <SolidColorBrush x:Key="MissingBrush" Color="#D2553F" />
         <SolidColorBrush x:Key="Muted" Color="#9A9286" />
+        <SolidColorBrush x:Key="TextBrush" Color="#E8E2D6" />
         <SolidColorBrush x:Key="AvailableBrush" Color="#E0B54A" />
         <SolidColorBrush x:Key="QuestBrush" Color="#9C7BD9" />
         <SolidColorBrush x:Key="NotHereBrush" Color="#4A453E" />
@@ -121,6 +122,89 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- An area's floor plan, with its items numbered and listed below -->
+        <DataTemplate x:Key="PlanTemplate" DataType="{x:Type local:PlanView}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="{Binding Title, StringFormat='Floor plan: {0}'}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11" Margin="10,0,0,2" VerticalAlignment="Bottom" />
+                </StackPanel>
+                <Border Background="{StaticResource PanelLight}" CornerRadius="6" HorizontalAlignment="Left">
+                    <Grid Width="{Binding Width}" Height="{Binding Height}" ClipToBounds="True">
+                        <ItemsControl ItemsSource="{Binding Rooms}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="{Binding Size}" Height="{Binding Size}" BorderThickness="1" BorderBrush="{StaticResource NotHereBrush}" ToolTip="{Binding Places}">
+                                        <TextBlock Text="{Binding Letter}" Margin="4,1" FontSize="13" FontWeight="Bold" Foreground="{StaticResource Accent}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Canvas IsHitTestVisible="False">
+                            <Path Data="{Binding Trail}" RenderTransform="{Binding Zoom}" Stroke="{StaticResource Muted}" StrokeThickness="7" Opacity="0.35"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            <Path Data="{Binding Trail}" RenderTransform="{Binding Zoom}" Stroke="{StaticResource TextBrush}" StrokeThickness="1.4" StrokeLineJoin="Round" />
+                            <Ellipse Canvas.Left="{Binding LatestX}" Canvas.Top="{Binding LatestY}" Width="12" Height="12" Fill="{StaticResource OwnedBrush}"
+                                     Visibility="{Binding HasLatest, Converter={StaticResource BoolToVis}}" />
+                        </Canvas>
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemContainerStyle>
+                                <Style>
+                                    <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                    <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Dot" Width="20" Height="20" CornerRadius="10" Background="{StaticResource NotHereBrush}" ToolTip="{Binding Name}"
+                                            Cursor="Hand" MouseLeftButtonUp="PlanItem_Click">
+                                        <TextBlock x:Name="Number" Text="{Binding Number}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                            <Setter TargetName="Dot" Property="Background" Value="{StaticResource AvailableBrush}" />
+                                            <Setter TargetName="Number" Property="Foreground" Value="Black" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Border>
+                <TextBlock Text="North is up. The line is where you walked, and the green dot is the last new spot you reached. Squares are the rooms that rolled, with letters for doors and world stones." Margin="0,6,0,2"
+                           Width="{Binding Width}" HorizontalAlignment="Left" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock x:Name="Row" Margin="0,1" ToolTip="{Binding Tooltip}" Foreground="{StaticResource Muted}" Background="Transparent" Cursor="Hand"
+                                       MouseLeftButtonUp="PlanItem_Click"><Run Text="{Binding Number, Mode=OneWay}" FontWeight="Bold" /><Run Text=".  " /><Run Text="{Binding Name, Mode=OneWay}" /></TextBlock>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                    <Setter TargetName="Row" Property="Foreground" Value="{StaticResource AvailableBrush}" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Places}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Margin="0,1" Foreground="{StaticResource Muted}"><Run Text="{Binding Letter, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource Accent}" /><Run Text=".  " /><Run Text="{Binding Places, Mode=OneWay}" /></TextBlock>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding NoItems}" Foreground="{StaticResource Muted}" Visibility="{Binding NoItems, Converter={x:Static local:NullToCollapsed.Instance}}" />
+            </StackPanel>
+        </DataTemplate>
+
         <!-- The area map: a world, its areas and what's in them -->
         <DataTemplate x:Key="MapRowTemplate" DataType="{x:Type local:MapRow}">
             <TextBlock x:Name="Row" Height="18" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Tooltip}"
@@ -150,6 +234,8 @@
                     <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource MapRowTemplate}" />
                     <TextBlock Height="18" Text="{Binding LeadsOut}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
                                ToolTip="{Binding LeadsOut}" Visibility="{Binding LeadsOut, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                    <TextBlock Height="18" Text="Floor plan" FontSize="11" TextDecorations="Underline" Foreground="{StaticResource Accent}" Cursor="Hand"
+                               MouseLeftButtonUp="ShowPlan_Click" Visibility="{Binding HasPlan, Converter={StaticResource BoolToVis}}" />
                     <TextBlock Height="18" Text="{Binding Footer}" FontSize="11" Foreground="{StaticResource Muted}"
                                Visibility="{Binding Footer, Converter={x:Static local:NullToCollapsed.Instance}}" />
                 </StackPanel>
@@ -402,9 +488,13 @@
 
             <DockPanel Visibility="{Binding ShowMapView, Converter={StaticResource BoolToVis}}">
                 <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="2,0,0,6"
-                           Text="Lines are doors between areas. Highlighted items spawned in this run, and 🔑 marks quest items. The save says which area each thing is in, not the exact spot." />
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding AreaMap}" ItemTemplate="{StaticResource MapZoneTemplate}" />
+                           Text="Lines are doors between areas. Highlighted items spawned in this run, and 🔑 marks quest items. Areas you've been in have a floor plan, with exact spots: click Floor plan in a box to see it." />
+                <ScrollViewer x:Name="AreaMapScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ContentControl Content="{Binding ShownPlan}" ContentTemplate="{StaticResource PlanTemplate}" Margin="2,0,2,20" HorizontalAlignment="Left"
+                                        Visibility="{Binding ShownPlan, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                        <ItemsControl ItemsSource="{Binding AreaMap}" ItemTemplate="{StaticResource MapZoneTemplate}" />
+                    </StackPanel>
                 </ScrollViewer>
             </DockPanel>
 
@@ -413,6 +503,12 @@
                     <TextBlock Text="{Binding AreaTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding AreaNote}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
                 </StackPanel>
+                <Expander DockPanel.Dock="Top" Header="Floor plan" IsExpanded="True" Foreground="{StaticResource TextBrush}" Margin="0,0,0,8"
+                          Visibility="{Binding CurrentPlan, Converter={x:Static local:NullToCollapsed.Instance}}">
+                    <Viewbox MaxHeight="400" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,6,0,0">
+                        <ContentControl Content="{Binding CurrentPlan}" ContentTemplate="{StaticResource PlanTemplate}" />
+                    </Viewbox>
+                </Expander>
                 <TreeView ItemsSource="{Binding AreaTree}" Background="Transparent" BorderThickness="0"
                           SelectedItemChanged="RunTree_SelectedItemChanged"
                           ItemContainerStyle="{StaticResource RunNodeStyle}" ItemTemplate="{StaticResource RunNodeTemplate}" />
