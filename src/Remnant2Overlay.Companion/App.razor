@@ -1,4 +1,5 @@
 @implements IDisposable
+@inject IJSRuntime Js
 @inject GoogleAuth Auth
 @inject SyncService Sync
 @inject ItemDatabase Db
@@ -166,6 +167,8 @@
     private string? _runSlot;
     private string? _focus;
     private Collection? _current;
+    private readonly PeriodicTimer _timer = new(TimeSpan.FromMinutes(1));
+    private DotNetObjectReference<App>? _self;
 
     protected override async Task OnInitializedAsync()
     {
@@ -179,6 +182,27 @@
         _page = await Cache.GetAsync(PageKey) ?? CollectionPage;
         // A token from earlier in the hour still works without a tap.
         if (_mode == OverlayMode && Auth.HasToken) await Sync.SyncAsync();
+
+        _self = DotNetObjectReference.Create(this);
+        await Js.InvokeVoidAsync("companionPage.onShown", _self);
+        _ = CheckEveryMinuteAsync();
+    }
+
+    private async Task CheckEveryMinuteAsync()
+    {
+        while (await _timer.WaitForNextTickAsync())
+            if (await Js.InvokeAsync<bool>("companionPage.isShown")) await CheckForNewDataAsync();
+    }
+
+    /// <summary>Gets what the overlay uploaded since the last check: every minute while the app is on screen, and when
+    /// it's back on screen (a phone usually resumes the app where it was instead of starting it again).</summary>
+    [JSInvokable]
+    public async Task CheckForNewDataAsync()
+    {
+        if (_mode != OverlayMode) return;
+        if (Auth.HasToken) await Sync.SyncAsync(background: true);
+        // Google's sign-in lasts about an hour, and only a tap can renew it.
+        else if (Auth.Email is not null) Sync.ShowStatus("Google sign-in ran out. Tap Sign in to get new data from your PC.");
     }
 
     private async Task SetModeAsync(string mode)
@@ -232,6 +256,8 @@
 
     public void Dispose()
     {
+        _timer.Dispose();
+        _self?.Dispose();
         Sync.Changed -= OnSyncChanged;
         Profiles.Changed -= OnProfilesChanged;
     }

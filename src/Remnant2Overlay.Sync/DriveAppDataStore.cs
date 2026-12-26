@@ -36,6 +36,25 @@ public sealed class DriveAppDataStore(HttpClient http, Func<CancellationToken, T
         return SyncDocument.Parse(await response.Content.ReadAsStringAsync(ct));
     }
 
+    /// <summary>
+    /// When the sync file last changed in Drive, as Google writes it, or null if there's no file. A small request, to
+    /// find out whether downloading is worth it.
+    /// </summary>
+    public async Task<string?> ModifiedTimeAsync(CancellationToken ct = default)
+    {
+        string? id = await FindFileIdAsync(ct);
+        if (id is null) return null;
+
+        using var response = await SendAsync(HttpMethod.Get, $"{FilesUrl}/{id}?fields=modifiedTime", null, ct);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            _fileId = null;
+            return null;
+        }
+        await EnsureSuccessAsync(response, ct);
+        return JsonSerializer.Deserialize<FileTime>(await response.Content.ReadAsStringAsync(ct))?.ModifiedTime;
+    }
+
     /// <summary>Creates or replaces the sync file.</summary>
     public async Task UploadAsync(SyncDocument doc, CancellationToken ct = default)
     {
@@ -101,6 +120,8 @@ public sealed class DriveAppDataStore(HttpClient http, Func<CancellationToken, T
     }
 
     private sealed record FileRef([property: JsonPropertyName("id")] string Id);
+
+    private sealed record FileTime([property: JsonPropertyName("modifiedTime")] string? ModifiedTime);
 
     private sealed record FileList([property: JsonPropertyName("files")] List<FileRef> Files);
 }

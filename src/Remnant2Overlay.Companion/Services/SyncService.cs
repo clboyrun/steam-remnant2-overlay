@@ -14,6 +14,9 @@ public sealed class SyncService
     private readonly GoogleAuth _auth;
     private readonly DriveAppDataStore _store;
     private bool _syncing;
+    private bool _pending = true; // changes Drive may not have yet, from this visit or an earlier one
+    private string? _seen;        // the Drive file's modified time when it was last downloaded
+    private int _session;         // goes up on sign-out, so a sync under way doesn't bring the data back
 
     public SyncService(LocalCache cache, GoogleAuth auth, HttpClient http)
     {
@@ -41,39 +44,58 @@ public sealed class SyncService
     }
 
     /// <summary>Pulls the overlay's latest data and pushes the phone's changes. Needs a signed-in token.</summary>
-    public async Task SyncAsync()
+    /// <param name="background">A check the user didn't ask for: downloads only when the file has changed, and doesn't
+    /// show "Syncing…".</param>
+    public async Task SyncAsync(bool background = false)
     {
         if (_syncing) return;
         _syncing = true;
-        ShowStatus("Syncing…");
+        int session = _session;
+        if (!background) ShowStatus("Syncing…");
         try
         {
-            var remote = await _store.DownloadAsync();
-            var merged = SyncMerge.Merge(Doc, remote);
-            if (SyncMerge.DiffersFrom(merged, remote))
+            // Read before downloading, so a change that lands in between is picked up next time.
+            string? modified = await _store.ModifiedTimeAsync();
+            if (!background || _pending || modified is null || modified != _seen)
             {
-                merged.UpdatedAt = DateTimeOffset.UtcNow;
-                merged.UpdatedBy = "phone";
-                await _store.UploadAsync(merged);
+                do
+                {
+                    _pending = false;
+                    var remote = await _store.DownloadAsync();
+                    if (session != _session) return;
+                    var merged = SyncMerge.Merge(Doc, remote);
+                    if (SyncMerge.DiffersFrom(merged, remote))
+                    {
+                        merged.UpdatedAt = DateTimeOffset.UtcNow;
+                        merged.UpdatedBy = "phone";
+                        await _store.UploadAsync(merged);
+                        if (session != _session) return;
+                    }
+                    // Merged again because items can be marked while the upload is on its way; those get their own pass.
+                    Doc = SyncMerge.Merge(Doc, merged);
+                    await _cache.SetAsync(DocKey, Doc.ToJson());
+                } while (_pending);
+                _seen = modified;
             }
-            Doc = merged;
             LastSynced = DateTimeOffset.Now;
-            await _cache.SetAsync(DocKey, Doc.ToJson());
-            ShowStatus(remote is null && Doc.Save is null
+            ShowStatus(Doc.Save is null
                 ? "Signed in. Nothing from the overlay yet: turn on Phone sync in the overlay on your PC."
                 : $"Synced at {LastSynced:t}");
         }
         catch (SignInRequiredException e)
         {
+            _pending = true;
             ShowStatus(e.Message);
         }
         catch (DriveSyncException e) when (e.NeedsSignIn)
         {
+            _pending = true;
             await _auth.ForgetTokenAsync();
             ShowStatus("Google sign-in expired. Tap Sign in.");
         }
         catch (Exception e)
         {
+            _pending = true;
             ShowStatus($"Sync failed: {e.Message}");
         }
         finally
@@ -101,6 +123,8 @@ public sealed class SyncService
 
     public async Task ForgetAsync()
     {
+        _session++;
+        _seen = null;
         Doc = new SyncDocument();
         LastSynced = null;
         await _cache.RemoveAsync(DocKey);
@@ -109,6 +133,7 @@ public sealed class SyncService
 
     private async Task SaveAndPushAsync()
     {
+        _pending = true;
         await _cache.SetAsync(DocKey, Doc.ToJson());
         Changed?.Invoke();
         // Without a token the change waits in the cache and goes up with the next sync.
