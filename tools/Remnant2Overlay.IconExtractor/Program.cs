@@ -68,7 +68,7 @@ if (maps)
         Console.WriteLine("Looking for map pictures in the game files (can take a few minutes)…");
         void Log(string message) { log.WriteLine(message); if (!message.StartsWith("error")) Console.WriteLine(message); }
         Log($"usmap: {usmap is not null}");
-        File.WriteAllLines(Path.Combine(folder, "map-files.txt"), extractor.FindMapPictures(Path.Combine(folder, "pictures"), 150, Log));
+        File.WriteAllLines(Path.Combine(folder, "map-files.txt"), extractor.FindMapPictures(Path.Combine(folder, "pictures"), 60, Log));
         if (extractor.NeedsMappings) Log("Some files need a mappings file (.usmap) to be read.");
     }
 
