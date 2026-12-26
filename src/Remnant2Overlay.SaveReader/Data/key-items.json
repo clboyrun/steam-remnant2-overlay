@@ -1,0 +1,1353 @@
+[
+ {
+  "Id": "AccountAward_Complete15Biomes",
+  "Name": "Finish 15 Biomes",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_Complete30Biomes",
+  "Name": "Finish 30 Biomes",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_Complete5Biomes",
+  "Name": "Finish 5 Biomes",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_DefeatAllBosses",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_DefeatXWorldBosses",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_Die15Times",
+  "Name": "Die 15 Times",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Apocalypse",
+  "Name": "Finish Campaign (Apocalypse)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Hardcore",
+  "Name": "Finish Campaign (Hardcore)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Hardcore_Veteran",
+  "Name": "Finish Campaign (Hardcore, Veteran)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Nightmare",
+  "Name": "Finish Campaign (Nightmare)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Survivor",
+  "Name": "Finish Campaign (Survivor)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FinishCampaign_Veteran",
+  "Name": "Finish Campaign (Veteran)",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_FlopDodge",
+  "Name": "Flop 100 Times",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_HardcoreLabyrinth",
+  "Name": "Defeat Labyrinth World Boss Hardcore",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_HardcoreLosomn",
+  "Name": "Defeat Losomn World Boss Hardcore",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_HardcoreNerud",
+  "Name": "Defeat Nerud World Boss Hardcore",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_HardcoreYaesha",
+  "Name": "Defeat Yaesha World Boss Hardcore",
+  "Type": "award"
+ },
+ {
+  "Id": "AccountAward_HighFiveTeamate",
+  "Name": "High Five Someone",
+  "Type": "award"
+ },
+ {
+  "Id": "1856B8B3-49AA2901-48AE90B8-B3C89533",
+  "Name": "Die 10 Times - Die 10 Times to Bosses on Apocalypse",
+  "Type": "challenge"
+ },
+ {
+  "Id": "BCD29B16-4AD4F664-467B11B8-40B71EC6",
+  "Name": "Revive Allies - No Soldier Left Behind",
+  "Type": "challenge"
+ },
+ {
+  "Id": "D627C628-4F497780-F6BC269E-A815E1FC",
+  "Name": "Break 15 Statues - Break X Statues",
+  "Type": "challenge"
+ },
+ {
+  "Id": "OverworldPOI_KoaraKuri",
+  "Name": "Koara Kuri Nest",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Boss_AlepsisTaura",
+  "Name": "Alepsis Taura",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "The Convergence"
+ },
+ {
+  "Id": "Quest_Boss_Faelin",
+  "Name": "Faelin",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Beatific Gallery"
+ },
+ {
+  "Id": "Quest_Boss_Faerlin",
+  "Name": "Faerin",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Malefic Gallery"
+ },
+ {
+  "Id": "Quest_Boss_Lydusa",
+  "Name": "Lydusa",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "The Bloodless Throne"
+ },
+ {
+  "Id": "Quest_Boss_ManyFaces",
+  "Name": "Corruptor",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Great Bole"
+ },
+ {
+  "Id": "Quest_Boss_NerudGuardian",
+  "Name": "Sha’Hala: Guardian of N’Erud",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Sentinel's Keep"
+ },
+ {
+  "Id": "Quest_Boss_NightWeaver",
+  "Name": "Nightweaver",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "The Tormented Asylum"
+ },
+ {
+  "Id": "Quest_Boss_OneTrueKing",
+  "Name": "The One True King",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "Chamber of the Faithless"
+ },
+ {
+  "Id": "Quest_Boss_Ravager",
+  "Name": "Corrupted Ravager",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Ravager's Lair"
+ },
+ {
+  "Id": "Quest_Boss_TalRatha",
+  "Name": "Tal'Ratha",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Forgotten Prison"
+ },
+ {
+  "Id": "Quest_Injectable_BurningCity_DLC",
+  "Name": "Ethereal Manor",
+  "Type": "event",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Quest_Injectable_BurningCity_Rookery",
+  "Name": "Rookery",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_CryptHidden",
+  "Name": "Hidden Tomb",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Crypt_DLC",
+  "Name": "The Treasure Room",
+  "Type": "event",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Quest_Injectable_Crypt_LivingStone",
+  "Name": "Four Statues",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Crypt_Sarcophagus",
+  "Name": "The Coffin",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_FaeCity_BoneHarvesterLair",
+  "Name": "Manticora from the Drain",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_FieryGraveyard",
+  "Name": "Burning House",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_GoldenHall_AboveBelow",
+  "Name": "The Executioner",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_GoldenHall_BlackandWhite",
+  "Name": "Flaming Pawns Puzzle",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_GoldenHall_SilverGold",
+  "Name": "The Statues",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Halls_DLC",
+  "Name": "Mirror Floor",
+  "Type": "event",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Quest_Injectable_IslandJump",
+  "Name": "Floating Ruins",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Island_BrokenTomb",
+  "Name": "Sniper Arena",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Island_DLC",
+  "Name": "Does' Groove",
+  "Type": "event",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Quest_Injectable_Islands_Tower",
+  "Name": "Code Tower",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Oink",
+  "Name": "Gorge",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Overload_DLC",
+  "Name": "Power Hub",
+  "Type": "event",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Quest_Injectable_OverworldFog",
+  "Name": "Fog",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_SecurityDrone_DLC",
+  "Name": "Security Drone Maze",
+  "Type": "event",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Quest_Injectable_Sewer_BoneHarvesterLair",
+  "Name": "Monster in the Drain",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Sewer_DLC",
+  "Name": "Traitor's Pit",
+  "Type": "event",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Quest_Injectable_Sewer_RisingTides",
+  "Name": "Flooding Sewer",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Sewer_TheNest",
+  "Name": "Hanging Cages",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Sewer_TheSafe",
+  "Name": "Locked Safe",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Injectable_Tower_DLC",
+  "Name": "Crop Lab",
+  "Type": "event",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Quest_Injectable_Towers_ElevatorShaft",
+  "Name": "Double Elevator",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Towers_RemainsBelow",
+  "Name": "Sentry Eye Pit",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Towers_Seeker",
+  "Name": "Secret Walkway",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_BlackHole",
+  "Name": "Wrecked Train",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_LurkerVents",
+  "Name": "Robot Hanger",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_SewageFacility",
+  "Name": "Flooded Chamber",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_Shockwire",
+  "Name": "Broken Cable",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_StoreRoom",
+  "Name": "Aerary Glyph Door",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_Underworld_TheClaw",
+  "Name": "Stasis Pod Towers",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_Injectable_WindHollow",
+  "Name": "Wind Hollow",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Ziggurat_DLC",
+  "Name": "Moon Room",
+  "Type": "event",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Quest_Injectable_Ziggurat_HiddenChamber",
+  "Name": "Waterfall Room",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Injectable_Ziggurat_Library",
+  "Name": "Hidden Library",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_Miniboss_Abomination",
+  "Name": "Abomination",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "The Putrid Domain"
+ },
+ {
+  "Id": "Quest_Miniboss_Amalgam",
+  "Name": "Amalgam Kel'Roth and Amalgam Relis",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "Mucid Terrarium"
+ },
+ {
+  "Id": "Quest_Miniboss_BloatKing",
+  "Name": "Bloat King",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "The Great Sewers"
+ },
+ {
+  "Id": "Quest_Miniboss_CustodianEye",
+  "Name": "The Custodian's Eye",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Spectrum Nexus"
+ },
+ {
+  "Id": "Quest_Miniboss_DranGrenadier",
+  "Name": "Gwendil : The Unburnt",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Cotton's Kiln"
+ },
+ {
+  "Id": "Quest_Miniboss_FaeArchon",
+  "Name": "Magister Dullain",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Shattered Gallery"
+ },
+ {
+  "Id": "Quest_Miniboss_Harvester",
+  "Name": "N'Erudian Reaper",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "Detritus Foundry"
+ },
+ {
+  "Id": "Quest_Miniboss_Hatchery",
+  "Name": "Primogenitor",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "The Hatchery"
+ },
+ {
+  "Id": "Quest_Miniboss_Impaler",
+  "Name": "Bruin, Blade of The King",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "Glistering Cloister"
+ },
+ {
+  "Id": "Quest_Miniboss_Kiln",
+  "Name": "Cinderclad Forge",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "Deserted Atelier"
+ },
+ {
+  "Id": "Quest_Miniboss_MotherMind",
+  "Name": "Mother Mind",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Nameless Nest"
+ },
+ {
+  "Id": "Quest_Miniboss_Phantom",
+  "Name": "The Astropath",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Astropath's Respite"
+ },
+ {
+  "Id": "Quest_Miniboss_RedPrince",
+  "Name": "The Red Prince",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Gilded Chambers"
+ },
+ {
+  "Id": "Quest_Miniboss_RootCultist",
+  "Name": "Legion",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Twisted Chantry"
+ },
+ {
+  "Id": "Quest_Miniboss_RootHorror",
+  "Name": "Kaeula's Shadow",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Kaeula's Rest"
+ },
+ {
+  "Id": "Quest_Miniboss_ShiftingSoldier",
+  "Name": "The Stonewarden",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "Earthen Coliseum"
+ },
+ {
+  "Id": "Quest_Miniboss_Shrewd",
+  "Name": "Shrewd",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Expanding Glade"
+ },
+ {
+  "Id": "Quest_Miniboss_Witch",
+  "Name": "Sunken Witch",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "Sunken Haunt"
+ },
+ {
+  "Id": "Quest_OverworldPOI_ClockTower",
+  "Name": "Lemark District",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_OverworldPOI_DranOracle",
+  "Name": "Oracle's Refuge",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_OverworldPOI_Flautist",
+  "Name": "Root Nexus",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_OverworldPOI_IronGiant",
+  "Name": "Titan's Reach",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_OverworldPOI_Meidra",
+  "Name": "Meidra",
+  "Type": "event",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Quest_OverworldPOI_OilField",
+  "Name": "Extraction Hub",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_OverworldPOI_TheCustodian",
+  "Name": "Ascension Spire",
+  "Type": "event",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Quest_OverworldPOI_TheHunter",
+  "Name": "Briella's Garden",
+  "Type": "event",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_RootEarth_TowerBoss",
+  "Name": "Annihilation",
+  "Type": "event",
+  "World": "World_Root",
+  "EventLocation": "Blackened Citadel"
+ },
+ {
+  "Id": "Quest_RootEarth_Zone1",
+  "Name": "Cancer",
+  "Type": "event",
+  "World": "World_Root",
+  "EventLocation": "Ashen Wasteland"
+ },
+ {
+  "Id": "Quest_RootEarth_Zone2",
+  "Name": "Venom",
+  "Type": "event",
+  "World": "World_Root",
+  "EventLocation": "Corrupted Harbor"
+ },
+ {
+  "Id": "Quest_SideD_CargoBelt",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "Logistics Bridge"
+ },
+ {
+  "Id": "Quest_SideD_CathedralOfSeason",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Cathedral of Omens"
+ },
+ {
+  "Id": "Quest_SideD_CharnelHouse",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Harvester's Reach"
+ },
+ {
+  "Id": "Quest_SideD_CrimsonHarvest",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Butchers Quarter"
+ },
+ {
+  "Id": "Quest_SideD_Extermination",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Dormant N'Erudian Facility"
+ },
+ {
+  "Id": "Quest_SideD_Extraction",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "The Dark Conduit"
+ },
+ {
+  "Id": "Quest_SideD_FaeCouncil",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Council Chamber"
+ },
+ {
+  "Id": "Quest_SideD_GardenMaze",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "Pathway of the Fallen"
+ },
+ {
+  "Id": "Quest_SideD_GasChamber",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "Stagnant Manufactory"
+ },
+ {
+  "Id": "Quest_SideD_HiddenMaze",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Endaira's End"
+ },
+ {
+  "Id": "Quest_SideD_Lighthouse",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "Derelict Lighthouse"
+ },
+ {
+  "Id": "Quest_SideD_LydusaTemple",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "Goddess's Rest"
+ },
+ {
+  "Id": "Quest_SideD_Ravenous",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "The Great Hall"
+ },
+ {
+  "Id": "Quest_SideD_RootMadness",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "Infested Abyss"
+ },
+ {
+  "Id": "Quest_SideD_SewerChamber",
+  "Type": "event",
+  "World": "World_DLC1",
+  "EventLocation": "The Forgotten Commune"
+ },
+ {
+  "Id": "Quest_SideD_ShiftingCitadel",
+  "Type": "event",
+  "World": "World_DLC3",
+  "EventLocation": "Athenaeum Wek"
+ },
+ {
+  "Id": "Quest_SideD_StasisSiege",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Vault of the Formless"
+ },
+ {
+  "Id": "Quest_SideD_TheChimney",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Chimney"
+ },
+ {
+  "Id": "Quest_SideD_TheDreamlessSleep",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Void Vessel Facility"
+ },
+ {
+  "Id": "Quest_SideD_TheLament",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "The Lament"
+ },
+ {
+  "Id": "Quest_SideD_TheTangle",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Imperial Gardens"
+ },
+ {
+  "Id": "Quest_SideD_ThreeMenMorris",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Postulant's Parlor"
+ },
+ {
+  "Id": "Quest_SideD_TombRaid",
+  "Type": "event",
+  "World": "World_DLC2",
+  "EventLocation": "Proving Grounds"
+ },
+ {
+  "Id": "Quest_SideD_TowerHeists",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Tower of the Unseen"
+ },
+ {
+  "Id": "Quest_SideD_TownTurnedToDust",
+  "Type": "event",
+  "World": "World_Fae",
+  "EventLocation": "Tiller's Rest"
+ },
+ {
+  "Id": "Quest_SideD_Train",
+  "Type": "event",
+  "World": "World_Nerud",
+  "EventLocation": "Terminus Station"
+ },
+ {
+  "Id": "Quest_SideD_WailingField",
+  "Type": "event",
+  "World": "World_Jungle",
+  "EventLocation": "Forgotten Field"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Alchemist",
+  "Name": "Mysterious Stone",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Archon",
+  "Name": "Strange Box",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Challenger",
+  "Name": "Old Metal Tool",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Engineer",
+  "Name": "Alien Device",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Explorer",
+  "Name": "Broken Compass",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Gunslinger",
+  "Name": "Worn Cylinder",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Handler",
+  "Name": "Old Whistle",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Hunter",
+  "Name": "Rusty Medal",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Invader",
+  "Name": "Wooden Shiv",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Invoker",
+  "Name": "Old Flute",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Medic",
+  "Name": "Medic Pin",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Ritualist",
+  "Name": "Ragged Poppet",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Summoner",
+  "Name": "Faded Grimoire",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Item_HiddenContainer_Material_Engram_Warden",
+  "Name": "Weathered Mechanism",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_AcidicJawbone",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_AgnosiaDriftwood",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_AgonySpike",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Material_AlkahestPowder",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_AnamysEcho",
+  "Name": "Anamy's Echo",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_BlackMass",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_BlackMetalBars",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_BloodySteelSplinter",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_BlossomingCore",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_BoneSap",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_BrokenTimepiece",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_CeramicFlask",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_CipherRod",
+  "Type": "material",
+  "World": "World_Labyrinth"
+ },
+ {
+  "Id": "Material_ConfluxPrism",
+  "Type": "material",
+  "World": "World_Labyrinth"
+ },
+ {
+  "Id": "Material_CordycepGland",
+  "Name": "Cordyceps Gland",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_CrackedShell",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_CrematedSoulAsh",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Material_CrimsonMembrane",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_CursedDreamSilks",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_DecrepitRune",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_DoesAntler",
+  "Name": "Doe's Antler",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_DreadCore",
+  "Type": "material",
+  "World": "World_Root"
+ },
+ {
+  "Id": "Material_EidolonShard",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_EscalationCircuit",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_EternityChamber",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_EyeOfLydusa",
+  "Name": "Eye of Lydusa",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_FaithSeed",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_ForgeEmber",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_ForgottenMemory",
+  "Type": "material",
+  "World": "World_Root"
+ },
+ {
+  "Id": "Material_ForlornFragment",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_HeartSeed",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_HexWreath",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Material_HollowHeart",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_ImpostersHeart",
+  "Name": "Imposter's Heart",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_IonRod",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_IonicCrystal",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_MeldedHilt",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_MutatedGrowth",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_NecrocyteStrand",
+  "Type": "material",
+  "World": "World_Root"
+ },
+ {
+  "Id": "Material_NightweaversFinger",
+  "Name": "Nightweaver's Finger",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_OccultVessel",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Material_PallidLodestone",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_RavagersMaw",
+  "Name": "Ravager's Maw",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_RegurgitatedSpinySac",
+  "Type": "material",
+  "World": "World_DLC2"
+ },
+ {
+  "Id": "Material_ReplicationPod",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_RootGanglia",
+  "Type": "material",
+  "World": "World_Base"
+ },
+ {
+  "Id": "Material_SacredHuntFeather",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_ScrollOfBinding",
+  "Name": "Scroll of Binding",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_SeekerResidue",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_SentrysOldIris",
+  "Name": "Sentry's Old Iris",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_ShinningEssenceEcho",
+  "Name": "Shining Essence Echo",
+  "Type": "material",
+  "World": "World_Nerud",
+  "DropType": "Event",
+  "DropReference": "Quest_Boss_TalRatha"
+ },
+ {
+  "Id": "Material_SoulSliver",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_SpicedBile",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_StasisCore",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_TaintedIchor",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_TormentorsPommel",
+  "Name": "Tormentor's Pommel",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Material_TwilightDactylus",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_TwistedLazurite",
+  "Type": "material",
+  "World": "World_Jungle"
+ },
+ {
+  "Id": "Material_VeneratedSpearhead",
+  "Type": "material",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Material_VoidCinder",
+  "Type": "material",
+  "World": "World_Nerud"
+ },
+ {
+  "Id": "Material_VoidlightCore",
+  "Type": "material",
+  "World": "World_DLC3"
+ },
+ {
+  "Id": "Material_WretchedSkull",
+  "Type": "material",
+  "World": "World_DLC1"
+ },
+ {
+  "Id": "Quest_Item_Asylum_StoneDoll_Final",
+  "Name": "Nightweaver Stone Doll",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Location",
+  "DropReference": "Morrow Parish"
+ },
+ {
+  "Id": "Quest_Item_CharnelHouse_Anklet",
+  "Name": "Dria's Anklet",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_CharnelHouse"
+ },
+ {
+  "Id": "Quest_Item_ClockTower_Flywheel",
+  "Name": "Clockwork Pinion",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Event",
+  "DropReference": "Quest_OverworldPOI_ClockTower"
+ },
+ {
+  "Id": "Quest_Item_Consumable_01_FruitOfDeath",
+  "Name": "Fruit of Death",
+  "Type": "quest_item",
+  "World": "World_Jungle",
+  "DropType": "Location",
+  "DropReference": "The Forbidden Grove",
+  "Prerequisite": "Amulet_RavagersMark"
+ },
+ {
+  "Id": "Quest_Item_Core_OverridePin",
+  "Name": "Override Pin",
+  "Type": "quest_item",
+  "World": "World_Nerud",
+  "DropType": "Location",
+  "DropReference": "Timeless Horizon"
+ },
+ {
+  "Id": "Quest_Item_CrimsonKingCoin",
+  "Name": "Crimson King Coin",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Event",
+  "DropReference": "Quest_Miniboss_RedPrince"
+ },
+ {
+  "Id": "Quest_Item_DLC3_CropSample",
+  "Name": "Crop Sample",
+  "Type": "quest_item",
+  "World": "World_DLC3",
+  "DropType": "Event",
+  "DropReference": "Quest_Injectable_Tower_DLC"
+ },
+ {
+  "Id": "Quest_Item_Extermination_AICore",
+  "Name": "Memory Core II",
+  "Type": "quest_item",
+  "World": "World_Nerud",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_Extermination"
+ },
+ {
+  "Id": "Quest_Item_FaeCouncil_AssassinsDagger1",
+  "Name": "Assassin Dagger (Teal Jewel)",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Location",
+  "DropReference": "Council Tribunal"
+ },
+ {
+  "Id": "Quest_Item_FaeCouncil_AssassinsDagger2",
+  "Name": "Assassin Dagger (Red Jewel)",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Location",
+  "DropReference": "Council Tribunal"
+ },
+ {
+  "Id": "Quest_Item_FaeCouncil_AssassinsDagger3",
+  "Name": "Assassin Dagger (Purple Jewel)",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Location",
+  "DropReference": "Council Tribunal"
+ },
+ {
+  "Id": "Quest_Item_GardenMaze_MausoleumMedallionKey",
+  "Name": "Memoriam Medallion Key",
+  "Type": "quest_item",
+  "World": "World_DLC1",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_GardenMaze"
+ },
+ {
+  "Id": "Quest_Item_KolketsKey",
+  "Name": "Kolket's Key",
+  "Type": "quest_item",
+  "World": "World_Jungle",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_TheLament"
+ },
+ {
+  "Id": "Quest_Item_KolketsRazor",
+  "Name": "Kolket's Razor",
+  "Type": "quest_item",
+  "World": "World_Jungle",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_TheLament"
+ },
+ {
+  "Id": "Quest_Item_OTK_FeastmasterLeftovers",
+  "Name": "Feast Master's Leftovers",
+  "Type": "quest_item",
+  "World": "World_DLC1",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_Ravenous"
+ },
+ {
+  "Id": "Quest_Item_OTK_NimuesBloodWard",
+  "Name": "Nimue’s Blood-Marred Vow",
+  "Type": "quest_item",
+  "World": "World_DLC1",
+  "DropType": "Location",
+  "DropReference": "Forlorn Coast"
+ },
+ {
+  "Id": "Quest_Item_OrnateLockbox",
+  "Name": "Ornate Lockbox",
+  "Type": "quest_item",
+  "World": "World_Jungle",
+  "DropType": "Location",
+  "DropReference": "The Widow's Court"
+ },
+ {
+  "Id": "Quest_Item_RavenousMedallion",
+  "Name": "Ravenous Medallion",
+  "Type": "quest_item",
+  "World": "World_Fae",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_Ravenous"
+ },
+ {
+  "Id": "Quest_Item_Rookery_WoodenBox",
+  "Type": "quest_item",
+  "World": "World_Fae"
+ },
+ {
+  "Id": "Quest_Item_StasisSiege_Keycard",
+  "Name": "House Lythla Glyph",
+  "Type": "quest_item",
+  "World": "World_Nerud",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_StasisSiege"
+ },
+ {
+  "Id": "Quest_Item_Story_DwellsItem",
+  "Name": "Trinity Memento",
+  "Type": "quest_item",
+  "World": "World_DLC2",
+  "DropType": "Location",
+  "DropReference": "Luminous Vale"
+ },
+ {
+  "Id": "Quest_Item_Train_AICore",
+  "Name": "Decorum Cipher",
+  "Type": "quest_item",
+  "World": "World_Nerud",
+  "DropType": "Event",
+  "DropReference": "Quest_SideD_Train"
+ }
+]

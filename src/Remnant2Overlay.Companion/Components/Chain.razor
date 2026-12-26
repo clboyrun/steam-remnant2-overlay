@@ -1,0 +1,21 @@
+@* What an item needs all the way down, or what having something opens up, indented by step. *@
+
+@if (Steps.Count > 0)
+{
+    <p class="chain-title">@Title</p>
+    <ul class="chain">
+        @foreach (var step in Steps)
+        {
+            <li style="margin-left:@(step.Depth * 16)px">
+                <span class="@(step.Met switch { true => "s-owned", false => "s-missed", null => "muted" })">@(step.Met switch { true => "✓", false => "✗", null => "?" })</span>
+                @step.Name
+                @if (step.Source is not null) { <span class="muted small">@step.Source</span> }
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<ChainStep> Steps { get; set; } = [];
+}

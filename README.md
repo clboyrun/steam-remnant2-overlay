@@ -50,6 +50,9 @@ Put it on a second monitor, or run the game in **borderless windowed** mode so i
 - **Current area** shows the area of your last checkpoint: the items you don't have there and what they need (with
   where to get it in this run), the quest items to pick up, and where its doors lead. The save doesn't record where
   you're standing, so it can be one area behind until the game saves again.
+- **Unlock chains**: an item's details list what it needs, what that needs in turn and so on, with where each comes
+  from, and what having the item opens up. For example, the Override Pin gets you the Tormented Heart, which Nimue turns
+  into the Tranquil Heart. Steps that are only described in the how-to note aren't in the chain.
 - **Archetypes** count as owned when the character has the engram or has the archetype equipped, and when the archetype
   is unlocked on your account. In that last case the details say to buy the engram from Wallace in Ward 13.
 - **Random rings and amulets**: the save names the random drops in each location of the run, so they show as available

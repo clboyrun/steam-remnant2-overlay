@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\items.json" LogicalName="Remnant2Overlay.Items.json" />
+    <EmbeddedResource Include="Data\key-items.json" LogicalName="Remnant2Overlay.KeyItems.json" />
   </ItemGroup>
 
   <ItemGroup>

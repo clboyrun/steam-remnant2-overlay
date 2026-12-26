@@ -16,7 +16,7 @@ public sealed record AreaNeed(string Name, bool? Met, string? Where);
 public sealed record AreaItem(ItemInfo Item, string Source, IReadOnlyList<AreaNeed> Needs);
 
 /// <summary>A quest item or material to pick up in the area, with the tracked items it's needed for.</summary>
-public sealed record AreaKeyItem(string Name, string Source, bool Taken, IReadOnlyList<ItemInfo> For);
+public sealed record AreaKeyItem(string Id, string Name, string Source, bool Taken, IReadOnlyList<ItemInfo> For);
 
 /// <summary>What there is to get in one area of a run, and what's needed for it.</summary>
 public sealed record AreaGuide(IReadOnlyList<AreaItem> Items, IReadOnlyList<AreaKeyItem> KeyItems)
@@ -37,7 +37,7 @@ public sealed record AreaGuide(IReadOnlyList<AreaItem> Items, IReadOnlyList<Area
 
             var usedFor = db.Items.Where(i => Ids(i.Prerequisite).Concat(Ids(i.Material)).Contains(item.Id)).ToList();
             if (item.Type == "quest_item" || usedFor.Count > 0)
-                keyItems.Add(new AreaKeyItem(item.Name, source.Name,
+                keyItems.Add(new AreaKeyItem(item.Id, item.Name, source.Name,
                     item.Status == RunItemStatus.MissedThisRun || RunAnalysis.CheckPrerequisites(item.Id, character, run)[0].Met == true, usedFor));
         }
         return new AreaGuide(items, keyItems.DistinctBy(k => k.Name).ToList());
@@ -75,7 +75,8 @@ public sealed record AreaGuide(IReadOnlyList<AreaItem> Items, IReadOnlyList<Area
                 WhereInRun(Ids(group).ToHashSet(StringComparer.Ordinal), run)))
             .ToList();
 
-    private static string? WhereInRun(HashSet<string> ids, RunInfo run) =>
+    /// <summary>Where in the run one of these still is, or null.</summary>
+    public static string? WhereInRun(HashSet<string> ids, RunInfo run) =>
         (from zone in run.Zones
          from location in zone.Locations
          from source in location.Sources
