@@ -236,14 +236,11 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        // Left and Top of a minimized window are far off screen; RestoreBounds is where it goes when it's restored.
-        if (RestoreBounds is { IsEmpty: false } bounds)
-        {
-            _settings.Left = bounds.Left;
-            _settings.Top = bounds.Top;
-            _settings.Width = bounds.Width;
-            _settings.Height = bounds.Height;
-        }
+        // The normal position and size, also while the window is minimized or maximized.
+        _settings.Left = Left;
+        _settings.Top = Top;
+        _settings.Width = Width;
+        _settings.Height = Height;
         _settings.Maximized = WindowState == WindowState.Maximized;
         _settings.Save();
         SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
