@@ -42,7 +42,7 @@
             <div class="item-row">
                 <button class="item-head" @onclick="() => Tapped(item)">
                     <span class="name">@item.DisplayName@(mark is not null ? " ✎" : "")</span>
-                    <span class="muted small">@Labels.Category(item.Category) · @item.WorldName · @StatusText(status)</span>
+                    <span class="muted small">@Labels.Category(item.Category) · @item.WorldName · @StatusText(item, status)</span>
                 </button>
                 <a class="wiki" href="@Labels.WikiUrl(item.DisplayName)" target="_blank" rel="noopener"
                    title="Open @item.DisplayName on the wiki">Wiki</a>
@@ -56,6 +56,7 @@
             @if (_expanded == item.Id)
             {
                 <div class="item-detail">
+                    @if (Collection.OwnedNote(item) is { } ownedNote) { <p>@ownedNote</p> }
                     @if (Collection.Detail(item) is { } d)
                     {
                         <p>@d.Reason</p>
@@ -63,8 +64,8 @@
                     }
                     @if (item.Prerequisite is not null) { <p class="muted">Needs: @item.Prerequisite</p> }
                     @if (item.Material is not null) { <p class="muted">Crafting material: @item.Material</p> }
-                    @if (item.DropType is not null) { <p class="muted">@item.DropType: @item.DropReference</p> }
-                    @if (item.Note is not null) { <p>@item.Note</p> }
+                    @if (item.DropType is not null && item.RandomDropWorld is null) { <p class="muted">@item.DropType: @item.DropReference</p> }
+                    @if (item.HowToGet is { } how) { <p>@how</p> }
                     @if (!Standalone)
                     {
                     <div class="row">
@@ -116,7 +117,7 @@
 
     private IEnumerable<ItemInfo> Visible => Collection.Db.Items
         .Where(i => _category.Categories.Contains(i.Category!.Value))
-        .Where(i => AdventureWorld is null || i.World == AdventureWorld)
+        .Where(i => AdventureWorld is null || i.IsFrom(AdventureWorld))
         .Where(Shown)
         .Where(i => _search.Length == 0
                     || i.DisplayName.Contains(_search, StringComparison.OrdinalIgnoreCase)
@@ -138,13 +139,15 @@
         get
         {
             var inScope = Collection.Db.Items.Where(i => _category.Categories.Contains(i.Category!.Value)
-                                                         && (AdventureWorld is null || i.World == AdventureWorld)).ToList();
+                                                         && (AdventureWorld is null || i.IsFrom(AdventureWorld))).ToList();
             return $"{inScope.Count(Collection.Owned)} / {inScope.Count} owned";
         }
     }
 
-    private string StatusText(string status) =>
-        Standalone && status != "Owned" ? "Missing" : Labels.StatusText(status);
+    private string StatusText(ItemInfo item, string status) =>
+        Standalone && status != "Owned" ? "Missing"
+        : status == "Available" && item.IsRandomStock ? "Possible, check Cass"
+        : Labels.StatusText(status, item.Category);
 
     private async Task Tapped(ItemInfo item)
     {

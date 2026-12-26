@@ -4,7 +4,7 @@ namespace Remnant2Overlay.Sync;
 public static class SyncMerge
 {
     /// <summary>
-    /// The newer save snapshot wins as a whole; manual marks are merged item by item and the adventure pick as a
+    /// The newer save snapshot wins as a whole (for the same save, the one from the newer overlay); manual marks are merged item by item and the adventure pick as a
     /// value, each by last change (ties go to local). Neither input is modified.
     /// </summary>
     public static SyncDocument Merge(SyncDocument local, SyncDocument? remote)
@@ -40,7 +40,7 @@ public static class SyncMerge
     public static bool DiffersFrom(SyncDocument merged, SyncDocument? remote)
     {
         if (remote is null) return true;
-        if (merged.Save?.ReadAt != remote.Save?.ReadAt) return true;
+        if (merged.Save?.ReadAt != remote.Save?.ReadAt || merged.Save?.Reader != remote.Save?.Reader) return true;
         if (merged.AdventureWorld != remote.AdventureWorld) return true;
         if (merged.ManualOverrides.Count != remote.ManualOverrides.Count) return true;
         foreach (var (character, marks) in merged.ManualOverrides)
@@ -59,5 +59,5 @@ public static class SyncMerge
             .ToDictionary(kv => kv.Key, kv => kv.Value.Owned!.Value);
 
     private static SaveSnapshot? Newer(SaveSnapshot? a, SaveSnapshot? b) =>
-        a is null ? b : b is null ? a : b.ReadAt > a.ReadAt ? b : a;
+        a is null ? b : b is null ? a : (b.ReadAt, b.Reader).CompareTo((a.ReadAt, a.Reader)) > 0 ? b : a;
 }

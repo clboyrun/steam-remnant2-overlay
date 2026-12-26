@@ -1,0 +1,91 @@
+@* Every ring sorted by whether it's in the rolled run: there now, possible but not rolled, or somewhere else. *@
+
+@if (Collection.Run is null)
+{
+    <p class="muted">No run info from the overlay for this character.</p>
+}
+else if (Collection.Run.Rings is null)
+{
+    <p class="muted">This data is from an older version of the overlay. Update and start the overlay on your PC to see which rings rolled.</p>
+}
+else
+{
+    <div class="row">
+        <input type="search" placeholder="Search ring" @bind="_search" @bind:event="oninput" />
+        <label class="toggle"><input type="checkbox" @bind="_missingOnly" /> Missing only</label>
+    </div>
+
+    @foreach (var group in Groups)
+    {
+        var rings = Rings.Where(r => group.Rolls.Contains(r.Roll.Roll)).ToList();
+        <details class="zone" open="@(group.Open || _search.Length > 0)">
+            <summary>
+                <span class="title">@group.Title</span>
+                <span class="muted small">@rings.Count @(rings.Count == 1 ? "ring" : "rings")</span>
+            </summary>
+            <p class="muted small">@group.Why</p>
+            <ul class="items">
+                @foreach (var (item, roll) in rings)
+                {
+                    <li @key="item.Id" class="item @StatusClass(item, roll) @(Collection.Owned(item) ? "owned" : "")">
+                        <div class="item-row">
+                            <button class="item-head" @onclick="() => _open = _open == item.Id ? null : item.Id">
+                                <span class="name">@item.DisplayName@(Collection.Owned(item) ? " ✓" : "")</span>
+                                <span class="muted small">@Line(item, roll)</span>
+                            </button>
+                            <a class="wiki" href="@Labels.WikiUrl(item.DisplayName)" target="_blank" rel="noopener"
+                               title="Open @item.DisplayName on the wiki">Wiki</a>
+                        </div>
+                        @if (_open == item.Id)
+                        {
+                            <div class="item-detail">
+                                @if (!Collection.Owned(item) && Collection.Detail(item) is { } d) { <p>@d.Reason</p> }
+                                @if (item.HowToGet is { } how) { <p>@how</p> }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        </details>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public Collection Collection { get; set; } = null!;
+
+    private sealed record Group(string Title, string Why, bool Open, params string[] Rolls);
+
+    private static readonly Group[] Groups =
+    [
+        new("In this run", "Read from your save: these are in the worlds you rolled.", true, "Present"),
+        new("Possible, but not in this run", "Random drops of the worlds you rolled that didn't come up this time. Roll a new adventure in that world for another chance.", true, "PossibleNotRolled"),
+        new("Maybe at Cass in Ward 13", "Her stock is random and your save doesn't show it, so check her in game.", false, "RandomStock"),
+        new("Already taken this run", "Picked up or skipped in this run.", false, "Taken"),
+        new("Its place didn't roll", "These always come from the same event, dungeon or location, and that isn't in this run.", false, "PlaceNotRolled"),
+        new("In worlds you didn't roll", "This run doesn't have the world they come from.", false, "WorldNotInRun"),
+        new("Doesn't depend on the roll", "Ward 13 vendors and rewards.", false, "NotFromRoll"),
+    ];
+
+    private bool _missingOnly = true;
+    private string _search = "";
+    private string? _open;
+
+    private IEnumerable<(ItemInfo Item, RollSnapshot Roll)> Rings => Collection.Db.Items
+        .Where(i => i.Category == ItemCategory.Ring && (!_missingOnly || !Collection.Owned(i)))
+        .Where(i => _search.Length == 0 || i.DisplayName.Contains(_search, StringComparison.OrdinalIgnoreCase))
+        .Select(i => (Item: i, Roll: Collection.Roll(i)))
+        .Where(r => r.Roll is not null)
+        .OrderBy(r => r.Roll!.Where).ThenBy(r => r.Item.DisplayName)
+        .Select(r => (r.Item, r.Roll!));
+
+    private string Line(ItemInfo item, RollSnapshot roll)
+    {
+        string place = roll.Where ?? item.RandomDropWorld ?? item.WorldName;
+        return Collection.Status(item) == "NeedsPrerequisite" ? $"{place} · needs a quest or unlock first" : place;
+    }
+
+    private string StatusClass(ItemInfo item, RollSnapshot roll) =>
+        Collection.Owned(item) ? "s-owned"
+        : roll.Roll == "RandomStock" ? "s-other"
+        : Labels.StatusClass(Collection.Status(item));
+}

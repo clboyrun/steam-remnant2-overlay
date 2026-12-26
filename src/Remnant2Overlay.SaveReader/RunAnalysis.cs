@@ -23,6 +23,25 @@ public enum RunItemStatus
     Unknown,
 }
 
+/// <summary>Whether an item is in the rolled run, whatever the character owns.</summary>
+public enum RollPresence
+{
+    /// <summary>In this run: the save names it, or the place that always has it rolled.</summary>
+    Present,
+    /// <summary>Was in this run, but already picked up or skipped.</summary>
+    Taken,
+    /// <summary>Cass may have it. The save doesn't record her stock.</summary>
+    RandomStock,
+    /// <summary>A random drop of a world in this run that didn't come up in this roll.</summary>
+    PossibleNotRolled,
+    /// <summary>From an event, dungeon or location of a world in this run, but that place didn't roll.</summary>
+    PlaceNotRolled,
+    /// <summary>Only found in worlds that aren't part of this run.</summary>
+    WorldNotInRun,
+    /// <summary>Doesn't depend on the roll: Ward 13 vendors, crafting, rewards.</summary>
+    NotFromRoll,
+}
+
 public sealed record RunItem(
     string Id,
     string Name,
@@ -58,8 +77,12 @@ public sealed record CharacterRuns(
     RunInfo? Adventure,
     IReadOnlyList<string> CompletedQuests,
     IReadOnlySet<string>? CompletedQuestIds = null,
-    IReadOnlySet<string>? AccountAwards = null)
+    IReadOnlySet<string>? AccountAwards = null,
+    IReadOnlySet<string>? AccountArchetypes = null)
 {
+    /// <summary>True for an archetype that counts as owned only because it's unlocked on the account.</summary>
+    public bool UnlockedOnAccount(ItemInfo item) => AccountArchetypes?.Contains(item.AssetName) == true;
+
     public RunInfo? Get(WorldSlot slot) => slot == WorldSlot.Campaign ? Campaign : Adventure;
 }
 
@@ -67,7 +90,7 @@ public sealed record CharacterRuns(
 public sealed record RequirementCheck(string Label, bool? Met);
 
 /// <summary>Per-item status in a run, with a short human-readable reason.</summary>
-public sealed record ItemRunStatus(ItemInfo Item, RunItemStatus Status, string Reason, string? Where);
+public sealed record ItemRunStatus(ItemInfo Item, RunItemStatus Status, string Reason, string? Where, RollPresence Roll);
 
 /// <summary>
 /// Reads the rolled worlds (campaign and adventure) for each character using lib.remnant2.analyzer,
@@ -94,7 +117,8 @@ public static class RunAnalysis
     public static IReadOnlyList<CharacterRuns> Analyze(string saveFolder)
     {
         Dataset dataset = Analyzer.Analyze(saveFolder);
-        return dataset.Characters.Select(c => new CharacterRuns(
+        var db = ItemDatabase.LoadEmbedded();
+        return dataset.Characters.Select(c => WithArchetypes(db, [c.Profile.Archetype, c.Profile.SecondaryArchetype], new CharacterRuns(
             c.Index,
             c.Profile.ProfileString,
             c.Profile.Inventory.Where(i => i.Quantity is not 0).Select(i => i.ProfileId).ToHashSet(StringComparer.OrdinalIgnoreCase),
@@ -103,7 +127,25 @@ public static class RunAnalysis
             c.Save.Adventure is { } adventure ? Convert(WorldSlot.Adventure, adventure) : null,
             c.Save.QuestCompletedLog.Select(q => ItemDb.GetItemByIdOrDefault(q)?.Name ?? q).ToList(),
             c.Save.QuestCompletedLog.ToHashSet(StringComparer.Ordinal),
-            dataset.AccountAwards.ToHashSet(StringComparer.Ordinal))).ToList();
+            dataset.AccountAwards.ToHashSet(StringComparer.Ordinal)))).ToList();
+    }
+
+    /// <summary>
+    /// Adds the archetypes the inventory alone doesn't show to what the character owns: the ones equipped, and the
+    /// ones unlocked on the account (<see cref="CharacterRuns.AccountArchetypes"/>).
+    /// </summary>
+    public static CharacterRuns WithArchetypes(ItemDatabase db, IEnumerable<string?> equipped, CharacterRuns character)
+    {
+        var owned = character.OwnedProfileIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (string name in equipped.OfType<string>().Where(n => n.Length > 0))
+            if (db.Find(ArchetypeUnlocks.EngramOf(name)) is { } engram)
+                owned.Add(engram.ProfileId);
+
+        // Add is false for engrams the character has itself; only the rest come from the account.
+        var fromAccount = ArchetypeUnlocks.FromAwards(character.AccountAwards ?? new HashSet<string>(), db)
+            .Where(asset => owned.Add(db.Find(asset)!.ProfileId))
+            .ToHashSet(StringComparer.Ordinal);
+        return character with { OwnedProfileIds = owned, AccountArchetypes = fromAccount };
     }
 
     private static RunInfo Convert(WorldSlot slot, RolledWorld world) => new(
@@ -162,8 +204,8 @@ public static class RunAnalysis
             if (run?.QuestItemIds?.Contains(id) == true) return true;
             if (character.CompletedQuestIds?.Contains(id) == true) return true;
             if (character.AccountAwards?.Contains(id) == true) return true;
-            // Archetypes unlock as an account award (Award_Explorer) rather than an item in the inventory.
-            if (item.Properties.TryGetValue("AccountAwardAward", out string? award) && character.AccountAwards?.Contains(award) == true) return true;
+            // Unlocked archetypes are already among the owned ids (see WithArchetypes); this is for other account awards.
+            if (item.Type != "engram" && item.Properties.TryGetValue("AccountAwardAward", out string? award) && character.AccountAwards?.Contains(award) == true) return true;
             return false;
         }
 
@@ -184,59 +226,79 @@ public static class RunAnalysis
     public static IReadOnlyList<ItemRunStatus> Evaluate(ItemDatabase db, CharacterRuns character, RunInfo run)
     {
         // Best occurrence of each item in the run: Available beats NeedsPrerequisite beats MissedThisRun.
-        var best = new Dictionary<string, (RunItem Item, string Where)>(StringComparer.Ordinal);
+        var best = new Dictionary<string, (RunItem Item, string Where, string World)>(StringComparer.Ordinal);
         foreach (var zone in run.Zones)
         foreach (var location in zone.Locations)
         foreach (var source in location.Sources)
         foreach (var item in source.Items)
         {
             if (!TrackedTypes.Contains(item.Type)) continue;
-            string where = source.Name == location.Name
+            string where = source.Kind == "World Drop" ? $"{zone.World} › {location.Name} (random drop)"
+                : source.Name == location.Name
                 ? $"{zone.World} › {location.Name}"
                 : $"{zone.World} › {location.Name} › {source.Name} ({source.Kind})";
             if (!best.TryGetValue(item.Id, out var current) || item.Status < current.Item.Status)
-                best[item.Id] = (item, where);
+                best[item.Id] = (item, where, zone.World);
         }
 
         var worldsInRun = run.Zones.Select(z => z.World).ToHashSet();
 
         return db.Items.Select(info =>
         {
+            // The world the item is found in, null when it isn't tied to a rolled one.
+            string? worldName = WorldIdToName.GetValueOrDefault(info.RandomDropWorldId ?? info.World ?? "");
+            var roll = best.TryGetValue(info.Id, out var hit)
+                ? info.IsRandomStock ? RollPresence.RandomStock
+                    : hit.World == "Ward 13" ? RollPresence.NotFromRoll
+                    : hit.Item.Status == RunItemStatus.MissedThisRun ? RollPresence.Taken
+                    : RollPresence.Present
+                : worldName is null ? RollPresence.NotFromRoll
+                : !worldsInRun.Contains(worldName) ? RollPresence.WorldNotInRun
+                : info.RandomDropWorld is not null ? RollPresence.PossibleNotRolled
+                : RollPresence.PlaceNotRolled;
+
             if (character.OwnedProfileIds.Contains(info.ProfileId))
-                return new ItemRunStatus(info, RunItemStatus.Owned, "Owned", best.GetValueOrDefault(info.Id).Where);
+                return new ItemRunStatus(info, RunItemStatus.Owned,
+                    character.UnlockedOnAccount(info) ? ArchetypeUnlocks.WallaceNote : "Owned", hit.Where, roll);
 
             // Requirements the save shows you don't have yet (quest items, unlocks, archetypes, awards).
             var missing = MissingRequirements(info.Prerequisite, character, run);
 
-            if (best.TryGetValue(info.Id, out var hit))
+            if (hit.Item is not null)
             {
                 // The analyzer may call it available; still flag it so the player can review what's missing.
                 // For gated items, name only what's missing rather than every requirement.
                 if (hit.Item.Status is RunItemStatus.Available or RunItemStatus.NeedsPrerequisite && missing.Count > 0)
                     return new ItemRunStatus(info, RunItemStatus.NeedsPrerequisite,
-                        $"Rolled, but you don't have: {string.Join(", ", missing)}", hit.Where);
+                        $"Rolled, but you don't have: {string.Join(", ", missing)}", hit.Where, roll);
 
                 string reason = hit.Item.Status switch
                 {
+                    RunItemStatus.Available when info.IsRandomStock => "Possible: Cass sells it some of the time. The save doesn't show her stock, so check her in Ward 13",
+                    RunItemStatus.Available when info.RandomDropWorld is not null => "In this run: a random drop, on a corpse in this location",
                     RunItemStatus.Available => hit.Item.HasRequiredMaterial ? "Available now (you have the material)" : "Available in this run",
                     RunItemStatus.NeedsPrerequisite => $"Rolled, but needs: {hit.Item.Prerequisite ?? "a quest step"}",
                     RunItemStatus.MissedThisRun => "Rolled, but already taken or skipped in this run",
                     _ => hit.Item.Status.ToString(),
                 };
-                return new ItemRunStatus(info, hit.Item.Status, reason, hit.Where);
+                return new ItemRunStatus(info, hit.Item.Status, reason, hit.Where, roll);
             }
 
-            if (info.World is { } worldId && WorldIdToName.TryGetValue(worldId, out var worldName))
+            if (worldName is not null)
             {
                 return worldsInRun.Contains(worldName)
-                    ? new ItemRunStatus(info, RunItemStatus.NotRolled, $"{worldName} is in this run, but this drop didn't roll", null)
-                    : new ItemRunStatus(info, RunItemStatus.WorldNotInRun, $"{worldName} isn't in this run", null);
+                    ? new ItemRunStatus(info, RunItemStatus.NotRolled, info.RandomDropWorld is null
+                        ? $"{worldName} is in this run, but this drop didn't roll"
+                        : $"Possible in {worldName}, but it isn't one of the random drops in this run", null, roll)
+                    : new ItemRunStatus(info, RunItemStatus.WorldNotInRun, $"{worldName} isn't in this run", null, roll);
             }
 
             if (missing.Count > 0)
-                return new ItemRunStatus(info, RunItemStatus.NeedsPrerequisite, $"Needs: {string.Join(", ", missing)}", null);
+                return new ItemRunStatus(info, RunItemStatus.NeedsPrerequisite, $"Needs: {string.Join(", ", missing)}", null, roll);
 
-            return new ItemRunStatus(info, RunItemStatus.Unknown, info.DropType is null ? "Not tied to a location" : $"{info.DropType}: {info.DropReference}", null);
+            string source = info.DropType is null ? "Not tied to a location" : $"{info.DropType}: {info.DropReference}";
+            return new ItemRunStatus(info, RunItemStatus.Unknown,
+                info.Category == ItemCategory.Archetype ? "Not unlocked yet" : source, null, roll);
         }).ToList();
     }
 }

@@ -22,10 +22,17 @@ public sealed class Collection(ItemDatabase db, CharacterSnapshot? character, Ru
 
     public bool Owned(ItemInfo item) => Mark(item) ?? OwnedInSave(item);
 
+    /// <summary>What to know about an owned item, e.g. an archetype this character still has to buy from Wallace.</summary>
+    public string? OwnedNote(ItemInfo item) =>
+        Owned(item) && character?.AccountArchetypes.Contains(item.AssetName) == true ? ArchetypeUnlocks.WallaceNote : null;
+
     public string Status(ItemInfo item) =>
         Owned(item) ? "Owned" : run?.Items.GetValueOrDefault(item.AssetName)?.Status ?? "Unknown";
 
     public ItemStatusSnapshot? Detail(ItemInfo item) => run?.Items.GetValueOrDefault(item.AssetName);
+
+    /// <summary>Whether a ring is in the run (Remnant2Overlay.SaveReader.RollPresence), null without that info.</summary>
+    public RollSnapshot? Roll(ItemInfo item) => run?.Rings?.GetValueOrDefault(item.AssetName);
 
     /// <summary>A run-map item the character still wants: not owned and rolled in this run.</summary>
     public bool Wanted(RunItemSnapshot item) =>

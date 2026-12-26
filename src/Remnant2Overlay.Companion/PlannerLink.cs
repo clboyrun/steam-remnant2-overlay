@@ -17,15 +17,16 @@ public static class PlannerLink
         string status = collection.Status(info);
         // World drops' reference is just the world's asset name, which the world column already says.
         string? how = info.DropType is null or "World" ? null : $"{info.DropType}: {info.DropReference}";
-        if (info.Note is not null) how = how is null ? info.Note : $"{how}. {info.Note}";
+        if (info.HowToGet is { } note) how = how is null ? note : $"{how}. {note}";
         return new ItemState(
             collection.Owned(info),
-            collection.Run is null || status == "Unknown" ? null : status,
-            info.WorldName,
-            how ?? item.Where,
+            // What Cass has in stock isn't known, so it's a vendor visit rather than something ready to grab.
+            collection.Run is null || status == "Unknown" || info.IsRandomStock && status == "Available" ? null : status,
+            info.RandomDropWorld ?? info.WorldName, // the world to roll, not the DLC it came with
+            collection.OwnedNote(info) ?? how ?? item.Where,
             info.Prerequisite,
             collection.Detail(info)?.Where,
-            info.DropType == "Vendor" && info.World == "World_Base");
+            info.IsRandomStock || info.DropType == "Vendor" && info.World == "World_Base");
     }
 
     /// <summary>Owned according to the character, or null when the save doesn't track the item.</summary>

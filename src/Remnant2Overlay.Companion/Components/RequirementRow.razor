@@ -44,7 +44,7 @@
 
     private string StatusText => !Linked ? State.HowToGet ?? "" : State.Owned switch
     {
-        true => "Owned",
+        true => Requirement.Item.Kind == "archetype" ? "Unlocked" : "Owned",
         null => "Not tracked by the save, check in game",
         false when State.RunStatus is { } s => Labels.StatusText(s) + (State.World is null ? "" : $" · {State.World}"),
         false => "Missing" + (State.World is null ? "" : $" · {State.World}"),

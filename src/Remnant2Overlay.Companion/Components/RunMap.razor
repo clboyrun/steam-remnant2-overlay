@@ -70,10 +70,11 @@ else
     private int Count(IEnumerable<SourceSnapshot> sources) =>
         sources.SelectMany(s => s.Items).Count(i => Collection.Wanted(i) && i.Status != "MissedThisRun");
 
-    private static string? Detail(RunItemSnapshot item) => item.Status switch
+    private string? Detail(RunItemSnapshot item) => item.Status switch
     {
         "NeedsPrerequisite" => $"needs {item.Prerequisite ?? "a quest step"}",
         "MissedThisRun" => "already taken or skipped this run",
+        _ when Collection.ById(item.Id)?.IsRandomStock == true => "may be in stock",
         _ => item.HasRequiredMaterial ? "ready to craft" : null,
     };
 }
