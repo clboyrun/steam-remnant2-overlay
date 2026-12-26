@@ -30,13 +30,7 @@ public sealed partial class IconExtractor : IDisposable
 
     public IconExtractor(IconExtractorOptions options)
     {
-        _provider = new DefaultFileProvider(options.PaksDir, SearchOption.TopDirectoryOnly,
-            new VersionContainer(options.Game), StringComparer.OrdinalIgnoreCase);
-        if (options.UsmapPath is not null)
-            _provider.MappingsContainer = new FileUsmapTypeMappingsProvider(options.UsmapPath, StringComparer.OrdinalIgnoreCase);
-        _provider.Initialize();
-        _provider.SubmitKey(new FGuid(), new FAesKey(options.AesKey ?? "0x" + new string('0', 64)));
-        TextureDecoder.UseAssetRipperTextureDecoder = true;
+        _provider = OpenPaks(options);
 
         // Candidates: packages with "icon" in the name, or anything in a UI icon folder (Remnant 2 keeps item
         // icons in .../UI_Icons/... as T_UI_<Type>_<Name>_Icon). Indexing them up front keeps lookups cheap.
@@ -48,6 +42,18 @@ public sealed partial class IconExtractor : IDisposable
             .Where(p => p.GamePath is not null)
             .Select(p => (p.File, p.GamePath!))
             .ToList();
+    }
+
+    internal static DefaultFileProvider OpenPaks(IconExtractorOptions options)
+    {
+        var provider = new DefaultFileProvider(options.PaksDir, SearchOption.TopDirectoryOnly,
+            new VersionContainer(options.Game), StringComparer.OrdinalIgnoreCase);
+        if (options.UsmapPath is not null)
+            provider.MappingsContainer = new FileUsmapTypeMappingsProvider(options.UsmapPath, StringComparer.OrdinalIgnoreCase);
+        provider.Initialize();
+        provider.SubmitKey(new FGuid(), new FAesKey(options.AesKey ?? "0x" + new string('0', 64)));
+        TextureDecoder.UseAssetRipperTextureDecoder = true;
+        return provider;
     }
 
     public int MountedFileCount => _provider.Files.Count;
@@ -136,55 +142,9 @@ public sealed partial class IconExtractor : IDisposable
         return null;
     }
 
-    /// <summary>
-    /// For finding out whether the game has map pictures: lists every asset with "map" in its name or folder (leaving
-    /// out rendering maps such as normal maps), and saves the ones that are textures, at most
-    /// <paramref name="maxPictures"/> and shrunk to about 512 pixels, to <paramref name="outDir"/>.
-    /// </summary>
-    public IReadOnlyList<string> FindMapPictures(string outDir, int maxPictures, Action<string>? log = null)
-    {
-        var files = _provider.Files.Values
-            .Where(f => f.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase)
-                        && f.Path.Contains("map", StringComparison.OrdinalIgnoreCase)
-                        && !RenderMapRegex().IsMatch(f.Path))
-            .OrderByDescending(f => MapPictureRegex().IsMatch(f.Path))
-            .ThenBy(f => f.Path, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-
-        int saved = 0;
-        foreach (var file in files.Where(f => f.NameWithoutExtension.StartsWith("T_", StringComparison.OrdinalIgnoreCase)
-                                              || MapPictureRegex().IsMatch(f.NameWithoutExtension)))
-        {
-            if (saved == maxPictures) break;
-            try
-            {
-                if (_provider.LoadPackageObject($"{file.PathWithoutExtension}.{file.NameWithoutExtension}") is not UTexture2D texture
-                    || texture.Decode(512, ETexturePlatform.DesktopMobile) is not { } bitmap) continue;
-                Directory.CreateDirectory(outDir);
-                File.WriteAllBytes(Path.Combine(outDir, $"{saved:000} {file.NameWithoutExtension}.png"),
-                    TextureEncoder.Encode(bitmap, ETextureFormat.Png, false, out _, 100));
-                saved++;
-            }
-            catch (Exception e)
-            {
-                if (e.GetType().Name == "MappingException") NeedsMappings = true;
-                log?.Invoke($"error {file.Path}: {e.GetType().Name}: {e.Message}");
-            }
-        }
-        log?.Invoke($"{files.Count} assets with \"map\" in the path, {saved} pictures saved, {MountedFileCount} game files.");
-        return files.Select(f => f.Path).ToList();
-    }
-
-    [System.Text.RegularExpressions.GeneratedRegex("(?i)(normal|light|shadow|height|cube|flow|rough|noise|bit|gradient|detail|mask|displacement|reflection)_?maps?|remap")]
-    private static partial System.Text.RegularExpressions.Regex RenderMapRegex();
-
-    // What a map picture is likely called.
-    [System.Text.RegularExpressions.GeneratedRegex("(?i)(mini|world|zone|area|ui|hud|level|tile)_?map|map_?(ui|tile|icon|image|texture|fog)")]
-    private static partial System.Text.RegularExpressions.Regex MapPictureRegex();
-
     public void Dispose() => _provider.Dispose();
 
-    private static string? ToGamePath(string pathWithoutExtension)
+    internal static string? ToGamePath(string pathWithoutExtension)
     {
         // Pak paths look like Remnant2/Content/World_Base/... ; the game refers to them as /Game/World_Base/...
         int i = pathWithoutExtension.IndexOf("/Content/", StringComparison.OrdinalIgnoreCase);

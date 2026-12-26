@@ -185,6 +185,15 @@ missing, run the command-line tool to debug:
 dotnet run --project tools/Remnant2Overlay.IconExtractor -- --list
 ```
 
+### Collecting map data
+
+`dotnet run --project tools/Remnant2Overlay.IconExtractor -- --maps` makes `remnant2-map-data.zip` on your desktop
+(under 30 MB) with what's needed to work out area maps: file names, positions and outlines from the game's levels, quest
+and level data, small copies of map-like pictures, and a copy of your saves. It needs the mappings file, and sends
+nothing anywhere.
+
+### Options
+
 Options (the overlay reads the same ones from `UnrealVersion` and `UsmapPath` in `settings.json`):
 
 - `--game GAME_UE5_2` Unreal version to read the paks as.
