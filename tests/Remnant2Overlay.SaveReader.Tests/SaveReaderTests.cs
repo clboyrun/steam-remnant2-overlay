@@ -449,3 +449,67 @@ public class IconCacheTests
         }
     }
 }
+
+public class UnlockChainTests
+{
+    private const string Pin = "Quest_Item_Core_OverridePin", Tormented = "Relic_Consumable_TormentedHeart", Tranquil = "Relic_Consumable_TranquilHeart";
+    private static readonly ItemDatabase Db = ItemDatabase.LoadEmbedded();
+
+    private static string Text(IEnumerable<ChainStep> steps) =>
+        string.Join("\n", steps.Select(s => $"{new string(' ', s.Depth)}{(s.Met == true ? "+" : s.Met == false ? "-" : "?")}{s.Name}"));
+
+    private static UnlockChains Chains(params (string Id, string Needs)[] items) => new([],
+        items.Select(i => new UnlockChains.KeyItem { Id = i.Id, Name = i.Id, Type = "quest_item", Prerequisite = i.Needs.Length == 0 ? null : i.Needs }));
+
+    [Fact]
+    public void TheOverridePinOpensUpBothHearts()
+    {
+        var needs = Db.Chains.NeedsOf(Tranquil, _ => false);
+        Assert.Equal("-Tormented Heart\n -Override Pin", Text(needs));
+        Assert.Equal(["The Tormented Asylum", "Timeless Horizon"], needs.Select(s => s.Source));
+
+        var opens = Db.Chains.OpensUp(Pin, _ => false);
+        Assert.Contains("-Tormented Heart\n -Tranquil Heart", Text(opens));
+        Assert.Equal("from Nimue", opens.Single(s => s.Id == Tranquil).Source);
+    }
+
+    [Fact]
+    public void NeedsStopAtWhatYouHave()
+    {
+        Assert.Equal("+Tormented Heart", Text(Db.Chains.NeedsOf(Tranquil, id => id == Tormented)));
+        Assert.Equal("-Tormented Heart\n +Override Pin", Text(Db.Chains.NeedsOf(Tranquil, id => id == Pin)));
+    }
+
+    [Fact]
+    public void ChoicesAndSharedNeedsAreSpelledOut()
+    {
+        var chains = Chains(("A", ""), ("B", ""), ("C", "A | B"), ("D", "A, C"));
+
+        Assert.Equal("-A\n-C\n -One of these\n  -A\n  -B", Text(chains.NeedsOf("D", _ => false)));
+        Assert.Equal("-A\n-C\n +One of these\n  -A\n  +B", Text(chains.NeedsOf("D", id => id == "B")));
+        // D also needs A, but A is what we started from; from B it's still missing.
+        Assert.Equal([null, null], chains.OpensUp("A", _ => false).Select(s => s.Source is { } x && x.Contains("also needs B") ? x : null));
+        Assert.Contains("also needs A", chains.OpensUp("B", _ => false).Single(s => s.Id == "D").Source);
+    }
+
+    [Fact]
+    public void LoopsInTheDataEnd()
+    {
+        var chains = Chains(("A", "B"), ("B", "C"), ("C", "A"), ("Self", "Self"));
+
+        Assert.Equal("-B\n -C\n  -A", Text(chains.NeedsOf("A", _ => false)));
+        Assert.Equal("-C\n -B", Text(chains.OpensUp("A", _ => false)));
+        Assert.Equal("-Self", Text(chains.NeedsOf("Self", _ => false)));
+        Assert.Empty(chains.OpensUp("Self", _ => false));
+    }
+
+    [Fact]
+    public void EveryItemHasAChainThatEnds()
+    {
+        foreach (var item in Db.Items)
+        {
+            Assert.InRange(Db.Chains.NeedsOf(item.Id, _ => null).Count, item.Prerequisite is null && item.Material is null ? 0 : 1, 100);
+            Assert.True(Db.Chains.OpensUp(item.Id, _ => null).Count < 500);
+        }
+    }
+}

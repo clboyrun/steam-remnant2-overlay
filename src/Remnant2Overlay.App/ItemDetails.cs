@@ -9,10 +9,20 @@ public sealed record RequirementRow(string Label, bool? Met)
     public string Mark => Met switch { true => "✓", false => "✗", null => "?" };
 }
 
+/// <summary>One line of a chain, indented by how deep it is.</summary>
+public sealed record ChainRow(ChainStep Step, string? Where)
+{
+    public string Mark => Step.Met switch { true => "✓", false => "✗", null => "?" };
+    public bool? Met => Step.Met;
+    public string Label => Step.Name;
+    public string? Detail => Where is null ? Step.Source : $"in this run: {Where}";
+    public System.Windows.Thickness Indent => new(Step.Depth * 14, 1, 0, 1);
+}
+
 /// <summary>Everything the details panel shows for the selected item: requirements, quest and where to get it.</summary>
 public sealed class ItemDetails
 {
-    public ItemDetails(ItemTileViewModel tile, CharacterRuns? character, RunInfo? run)
+    public ItemDetails(ItemTileViewModel tile, CharacterRuns? character, RunInfo? run, UnlockChains? chains = null, Func<string, bool?>? has = null)
     {
         var item = tile.Item;
         Tile = tile;
@@ -46,6 +56,13 @@ public sealed class ItemDetails
                 $"Craft from {RunAnalysis.NameOf(material)}",
                 RunAnalysis.CheckPrerequisites(material, character, run).FirstOrDefault()?.Met));
 
+        if (chains is not null && has is not null)
+        {
+            Needs = chains.NeedsOf(item.Id, has)
+                .Select(s => new ChainRow(s, s.Met != true && s.Id is not null && run is not null ? AreaGuide.WhereInRun([s.Id], run) : null)).ToList();
+            OpensUp = chains.OpensUp(item.Id, has).Select(s => new ChainRow(s, null)).ToList();
+        }
+
         var flags = new List<string>();
         if (item.Difficulty is { } difficulty) flags.Add($"{difficulty} difficulty or higher");
         if (item.Hardcore) flags.Add("Hardcore only");
@@ -64,7 +81,13 @@ public sealed class ItemDetails
     public string? Source { get; }
     public string? QuestState { get; }
     public List<RequirementRow> Requirements { get; }
-    public bool HasRequirements => Requirements.Count > 0;
+    /// <summary>The requirements with what they need in turn, all the way down.</summary>
+    public IReadOnlyList<ChainRow> Needs { get; } = [];
+    public bool HasNeeds => Needs.Count > 0;
+
+    /// <summary>The items this one leads to.</summary>
+    public IReadOnlyList<ChainRow> OpensUp { get; } = [];
+    public bool HasOpensUp => OpensUp.Count > 0;
     public IReadOnlyList<string> Extras { get; }
     public string? Note { get; }
 }

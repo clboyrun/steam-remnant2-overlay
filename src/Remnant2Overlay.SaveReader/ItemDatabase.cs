@@ -38,7 +38,9 @@ public sealed partial record ItemInfo
 
     /// <summary>Name, or one derived from the Id (Ring_AkariWarBand becomes "Akari War Band").</summary>
     [JsonIgnore]
-    public string DisplayName => Name ?? CamelToWords(Id[(Id.LastIndexOf('_') + 1)..]);
+    public string DisplayName => Name ?? NameFromId(Id);
+
+    public static string NameFromId(string id) => CamelToWords(id[(id.LastIndexOf('_') + 1)..]);
 
     /// <summary>Friendly world name, e.g. World_Fae becomes Losomn.</summary>
     [JsonIgnore]
@@ -97,6 +99,7 @@ public sealed class ItemDatabase
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly Dictionary<string, ItemInfo> _byAssetName;
+    private UnlockChains? _chains;
 
     public IReadOnlyList<ItemInfo> Items { get; }
 
@@ -113,6 +116,9 @@ public sealed class ItemDatabase
             ?? throw new InvalidOperationException("Embedded items.json is missing.");
         return new ItemDatabase(JsonSerializer.Deserialize<List<ItemInfo>>(stream, JsonOptions)!);
     }
+
+    /// <summary>What the items need, followed all the way down.</summary>
+    public UnlockChains Chains => _chains ??= UnlockChains.Load(this);
 
     public ItemInfo? Find(string assetName) => _byAssetName.GetValueOrDefault(assetName);
 

@@ -22,6 +22,14 @@ public sealed class Collection(ItemDatabase db, CharacterSnapshot? character, Ru
 
     public bool Owned(ItemInfo item) => Mark(item) ?? OwnedInSave(item);
 
+    /// <summary>Whether the character has something an item needs. The phone knows the tracked items and the quest items
+    /// held in the run; null for the rest.</summary>
+    public bool? Has(string id)
+    {
+        if (ById(id) is { } item) return Owned(item);
+        return run?.QuestItems.Contains(db.Chains.NameOf(id)) == true ? true : null;
+    }
+
     /// <summary>What to know about an owned item, e.g. an archetype this character still has to buy from Wallace.</summary>
     public string? OwnedNote(ItemInfo item) =>
         Owned(item) && character?.AccountArchetypes.Contains(item.AssetName) == true ? ArchetypeUnlocks.WallaceNote : null;

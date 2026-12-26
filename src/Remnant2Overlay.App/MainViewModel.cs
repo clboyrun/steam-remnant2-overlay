@@ -170,7 +170,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ItemDetails? Details { get => _details; private set { if (Set(ref _details, value)) Changed(nameof(HasDetails)); } }
     public bool HasDetails => _details is not null;
 
-    public void ShowDetails(ItemTileViewModel tile) => Details = new ItemDetails(tile, CurrentCharacter, CurrentRun);
+    public void ShowDetails(ItemTileViewModel tile) => Details = new ItemDetails(tile, CurrentCharacter, CurrentRun, _db.Chains, Has);
+
+    /// <summary>Whether the character has something an item needs, after the manual marks. Null when it can't be told.</summary>
+    private bool? Has(string id) =>
+        Tiles.FirstOrDefault(t => t.Item.Id == id) is { } tile ? tile.Owned : RunAnalysis.CheckPrerequisites(id, CurrentCharacter, CurrentRun).FirstOrDefault()?.Met;
+
+    private List<RunNode> OpensUp(string id, string none)
+    {
+        // Steps are in reading order, so each goes under the last one that is a level higher.
+        var top = new List<RunNode>();
+        var path = new List<List<RunNode>> { top };
+        foreach (var step in _db.Chains.OpensUp(id, Has))
+        {
+            var node = new RunNode { Title = $"{(step.Met == true ? "✓ " : "")}{step.Name}", Detail = step.Source, ItemId = step.Id, IsExpanded = true };
+            path.RemoveRange(step.Depth + 1, path.Count - step.Depth - 1);
+            path[step.Depth].Add(node);
+            path.Add(node.Children);
+        }
+        if (top.Count == 0) top.Add(new RunNode { Title = none });
+        return top;
+    }
 
     public void ShowDetails(string itemId)
     {
@@ -606,8 +626,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         AddSection("Quest items and materials here", guide.KeyItems.Select(k => new RunNode
         {
             Title = $"{(k.Taken ? "✓" : "✗")} {k.Name}",
-            Detail = (k.Taken ? "taken" : k.Source == location.Name ? "around the area" : k.Source)
-                     + (k.For.Count > 0 ? $"  ·  for {string.Join(", ", k.For.Select(i => i.DisplayName))}" : ""),
+            Detail = k.Taken ? "taken" : k.Source == location.Name ? "around the area" : k.Source,
+            IsExpanded = true,
+            Children = k.For.Count == 0 ? [] : [new RunNode { Title = "Opens up", IsExpanded = true, Children = OpensUp(k.Id, "nothing else") }],
         }).ToList(), "none known");
 
         AddSection("Leads to", (location.Connections ?? []).Select(name => new RunNode { Title = name }).ToList(), "none");

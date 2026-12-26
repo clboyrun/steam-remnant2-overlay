@@ -101,6 +101,26 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- A line of what an item needs or opens up -->
+        <DataTemplate x:Key="ChainTemplate" DataType="{x:Type local:ChainRow}">
+            <DockPanel Margin="{Binding Indent}">
+                <TextBlock x:Name="Mark" Text="{Binding Mark}" Width="16" FontWeight="Bold" Foreground="{StaticResource Muted}" />
+                <StackPanel>
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11"
+                               Visibility="{Binding Detail, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                </StackPanel>
+            </DockPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Met}" Value="True">
+                    <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource OwnedBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Met}" Value="False">
+                    <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource MissingBrush}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <!-- Rows of the run map and the current area -->
         <Style x:Key="RunNodeStyle" TargetType="TreeViewItem">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -278,27 +298,12 @@
                             <TextBlock Text="{Binding QuestState}" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11"
                                        Visibility="{Binding QuestState, Converter={x:Static local:NullToCollapsed.Instance}}" />
 
-                            <TextBlock Text="REQUIREMENTS" Style="{StaticResource Heading}"
-                                       Visibility="{Binding HasRequirements, Converter={StaticResource BoolToVis}}" />
-                            <ItemsControl ItemsSource="{Binding Requirements}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type local:RequirementRow}">
-                                        <DockPanel Margin="0,1">
-                                            <TextBlock x:Name="Mark" Text="{Binding Mark}" Width="16" FontWeight="Bold"
-                                                       Foreground="{StaticResource Muted}" />
-                                            <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
-                                        </DockPanel>
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding Met}" Value="True">
-                                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource OwnedBrush}" />
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Met}" Value="False">
-                                                <Setter TargetName="Mark" Property="Foreground" Value="{StaticResource MissingBrush}" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <TextBlock Text="WHAT IT NEEDS, ALL THE WAY DOWN" Style="{StaticResource Heading}"
+                                       Visibility="{Binding HasNeeds, Converter={StaticResource BoolToVis}}" />
+                            <ItemsControl ItemsSource="{Binding Needs}" ItemTemplate="{StaticResource ChainTemplate}" />
+                            <TextBlock Text="HAVING IT OPENS UP" Style="{StaticResource Heading}"
+                                       Visibility="{Binding HasOpensUp, Converter={StaticResource BoolToVis}}" />
+                            <ItemsControl ItemsSource="{Binding OpensUp}" ItemTemplate="{StaticResource ChainTemplate}" />
                             <ItemsControl ItemsSource="{Binding Extras}" Margin="0,4,0,0">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

@@ -59,6 +59,13 @@ else
             @if (run.QuestItems.Count > 0) { <span>Quest items held: @string.Join(", ", run.QuestItems)</span><br /> }
             @if (run.RespawnPoint is not null) { <span>Last checkpoint: @run.RespawnPoint</span> }
         </p>
+        @foreach (string held in run.QuestItems)
+        {
+            @foreach (string id in Collection.Db.Chains.FindKeyItems(held))
+            {
+                <Chain Title="@($"{held} opens up")" Steps="Collection.Db.Chains.OpensUp(id, Collection.Has)" />
+            }
+        }
     }
 }
 

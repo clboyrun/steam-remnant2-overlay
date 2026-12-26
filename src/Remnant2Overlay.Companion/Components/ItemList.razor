@@ -62,8 +62,8 @@
                         <p>@d.Reason</p>
                         @if (d.Where is not null) { <p class="muted">Where: @d.Where</p> }
                     }
-                    @if (item.Prerequisite is not null) { <p class="muted">Needs: @item.Prerequisite</p> }
-                    @if (item.Material is not null) { <p class="muted">Crafting material: @item.Material</p> }
+                    <Chain Title="What it needs, all the way down" Steps="Collection.Db.Chains.NeedsOf(item.Id, Collection.Has)" />
+                    <Chain Title="Having it opens up" Steps="Collection.Db.Chains.OpensUp(item.Id, Collection.Has)" />
                     @if (item.DropType is not null && item.RandomDropWorld is null) { <p class="muted">@item.DropType: @item.DropReference</p> }
                     @if (item.HowToGet is { } how) { <p>@how</p> }
                     @if (!Standalone)
