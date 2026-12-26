@@ -218,17 +218,21 @@ public partial class MainWindow : Window
         if (WindowState != WindowState.Minimized) Dispatcher.BeginInvoke(MoveOnScreen);
     }
 
+    /// <summary>Restores the window if it's minimized, and puts it in front.</summary>
+    public void BringUp()
+    {
+        if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
+        MoveOnScreen();
+        Activate();
+    }
+
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == WmHotkey && wParam.ToInt32() == HotkeyId)
         {
             // Minimized instead of hidden, so it always stays in the taskbar.
             if (WindowState != WindowState.Minimized) SystemCommands.MinimizeWindow(this);
-            else
-            {
-                SystemCommands.RestoreWindow(this);
-                Activate();
-            }
+            else BringUp();
             handled = true;
         }
         return IntPtr.Zero;

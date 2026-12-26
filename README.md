@@ -40,7 +40,7 @@ Put it on a second monitor, or run the game in **borderless windowed** mode so i
 - Owned items have a green border; missing items are dimmed. Hover a tile for where it drops.
 - Filter by category, world, owned/missing, or search by name or drop source.
 - **Ctrl+Shift+O** minimizes the overlay to the taskbar and brings it back. It reopens where you left it, or on your
-  main screen if that monitor isn't connected.
+  main screen if that monitor isn't connected. Starting it again while it's running brings its window up.
 - **Run planning**: pick your campaign or adventure (it follows the one you're playing). Tiles are colored
   gold when the item is available in that run, purple when it rolled but needs a quest item or unlock first,
   red when it rolled but you already took or skipped it this run, and grey when it isn't in the run.
