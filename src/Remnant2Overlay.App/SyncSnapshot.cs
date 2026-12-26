@@ -38,6 +38,10 @@ public static class SyncSnapshot
         }).ToList(),
     };
 
+    private static PlanSnapshot PlanOf(AreaPlan plan) => new(plan.Width, plan.Height,
+        plan.Rooms.Select(r => new PlanRoomSnapshot(r.X, r.Y, r.Size, [.. r.Labels])).ToList(), plan.Trail,
+        plan.Items.Select(i => new PlanItemSnapshot(i.Id, i.Name, i.X, i.Y)).ToList(), plan.LatestX, plan.LatestY);
+
     private static RunSnapshot FromRun(ItemDatabase db, CharacterRuns character, RunInfo run)
     {
         var statuses = RunAnalysis.Evaluate(db, character, run);
@@ -52,7 +56,8 @@ public static class SyncSnapshot
                     l.Sources.Select(s => new SourceSnapshot(s.Name, s.Kind,
                         s.Items.Select(i => new RunItemSnapshot(i.Id, i.Name, i.Type, i.Status.ToString(), i.Prerequisite, i.HasRequiredMaterial))
                             .ToList())).ToList(),
-                    [.. l.Connections ?? []], run.Area is { } area && area.World == z.World && area.Location == l.Name)).ToList())).ToList(),
+                    [.. l.Connections ?? []], run.Area is { } area && area.World == z.World && area.Location == l.Name,
+                    l.Plan is null ? null : PlanOf(l.Plan))).ToList())).ToList(),
             // Owned items are already in the character's Owned list; leaving them out keeps the file small.
             Items = statuses
                 .Where(s => s.Status != RunItemStatus.Owned)

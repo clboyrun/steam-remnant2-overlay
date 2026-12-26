@@ -191,3 +191,20 @@ input[type=range] { flex: 1; min-height: 0; padding: 0; }
 .area-box > .title { font-weight: 700; }
 .area-box > button { font-weight: 600; text-decoration: underline; }
 .area-box > .key { color: var(--available); }
+
+/* Floor plan of one area. Sizes inside the drawing are in m. */
+.floor-plan svg { display: block; width: 100%; max-height: 70vh; margin: 6px 0; background: var(--panel); border-radius: 8px; }
+.floor-plan .room { fill: none; stroke: #4a505c; }
+.floor-plan path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.floor-plan .walked { stroke: var(--muted); stroke-width: 7; opacity: .35; }
+.floor-plan .trail { stroke: var(--text); }
+.floor-plan .latest { fill: var(--owned); }
+.floor-plan .spot { fill: var(--line); }
+.floor-plan .spot.new { fill: var(--available); }
+.floor-plan .label { fill: var(--accent); font-weight: 700; }
+.floor-plan .number { fill: var(--text); text-anchor: middle; font-weight: 700; }
+.floor-plan .number.new { fill: #14161a; }
+.floor-plan ol { margin: 4px 0; padding-left: 28px; }
+.floor-plan .places { list-style-type: upper-alpha; color: var(--muted); }
+.floor-plan li { padding: 2px 0; }
+.floor-plan li button { min-height: 0; padding: 2px 0; border: 0; background: none; color: inherit; text-decoration: underline; }

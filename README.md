@@ -49,7 +49,11 @@ Put it on a second monitor, or run the game in **borderless windowed** mode so i
   run has nothing new left, and the line below it shows story progress and quest items held.
 - **Area map** draws each world of the run with its areas as boxes and the doors between them as lines. Each box lists
   what's in that area, with what spawned and is still to get highlighted, and 🔑 on quest items. It shows which areas are
-  next to each other, not distances or exact spots. The phone app has it at the top of each world in its Run map.
+  next to each other, not distances. The phone app has it at the top of each world in its Run map.
+- **Floor plans**: areas you've been in have a plan, from the save alone: the rooms that rolled, where you walked, and the
+  exact spots of items that are still there. Click **Floor plan** in a box of the area map, or open **Current area**. The
+  phone app has them in its Run map. The game rolls an area's rooms when you first enter it, so the others have no plan
+  yet, and some items and doors are known by area only.
 - **Current area** shows the area of your last checkpoint: the items you don't have there and what they need (with
   where to get it in this run), the quest items to pick up, and where its doors lead. The save doesn't record where
   you're standing, so it can be one area behind until the game saves again.

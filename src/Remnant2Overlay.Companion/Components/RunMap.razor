@@ -6,7 +6,7 @@
 }
 else
 {
-    <p class="muted small">Lines are doors between areas, and 🔑 marks quest items. Everything named in a box spawned in this run. The save says which area it's in, not the exact spot.</p>
+    <p class="muted small">Lines are doors between areas, and 🔑 marks quest items. Everything named in a box spawned in this run. Areas you've been in have a floor plan with exact spots.</p>
     @foreach (var zone in run.Zones)
     {
         int zoneCount = Count(zone.Locations.SelectMany(l => l.Sources));
@@ -21,13 +21,20 @@ else
             @foreach (var location in zone.Locations)
             {
                 int count = Count(location.Sources);
-                <details class="location" open="@(count > 0)">
+                <details class="location" open="@(count > 0 || location.IsCheckpoint)">
                     <summary>
                         <span class="title">@location.Name</span>
                         <span class="muted small">
                             @(count == 0 ? "nothing new" : $"{count} to collect")@(location.WorldStones.Count > 0 ? $" · stones: {string.Join(", ", location.WorldStones)}" : "")
                         </span>
                     </summary>
+                    @if (location.Plan is not null)
+                    {
+                        <details open="@location.IsCheckpoint">
+                            <summary>Floor plan</summary>
+                            <FloorPlan Collection="Collection" Plan="location.Plan" Area="@location.Name" OpenItem="OpenItem" />
+                        </details>
+                    }
                     @foreach (var source in location.Sources)
                     {
                         var items = source.Items.Where(Collection.Wanted).ToList();

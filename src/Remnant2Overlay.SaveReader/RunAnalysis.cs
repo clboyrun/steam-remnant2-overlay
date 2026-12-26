@@ -54,11 +54,13 @@ public sealed record RunItem(
 public sealed record RunSource(string Name, string Kind, IReadOnlyList<RunItem> Items);
 
 /// <param name="Connections">Names of the areas its doors and portals lead to.</param>
+/// <param name="Plan">Its floor plan, once the character has been there.</param>
 public sealed record RunLocation(
     string Name,
     IReadOnlyList<string> WorldStones,
     IReadOnlyList<RunSource> Sources,
-    IReadOnlyList<string>? Connections = null);
+    IReadOnlyList<string>? Connections = null,
+    AreaPlan? Plan = null);
 
 public sealed record RunZone(string World, string Story, bool StoryFinished, IReadOnlyList<RunLocation> Locations);
 
@@ -129,8 +131,8 @@ public static class RunAnalysis
             c.Profile.ProfileString,
             c.Profile.Inventory.Where(i => i.Quantity is not 0).Select(i => i.ProfileId).ToHashSet(StringComparer.OrdinalIgnoreCase),
             c.ActiveWorldSlot,
-            Convert(WorldSlot.Campaign, c.Save.Campaign),
-            c.Save.Adventure is { } adventure ? Convert(WorldSlot.Adventure, adventure) : null,
+            Convert(WorldSlot.Campaign, c.Save.Campaign, PlansOf(c.WorldSaveFile, WorldSlot.Campaign)),
+            c.Save.Adventure is { } adventure ? Convert(WorldSlot.Adventure, adventure, PlansOf(c.WorldSaveFile, WorldSlot.Adventure)) : null,
             c.Save.QuestCompletedLog.Select(q => ItemDb.GetItemByIdOrDefault(q)?.Name ?? q).ToList(),
             c.Save.QuestCompletedLog.ToHashSet(StringComparer.Ordinal),
             dataset.AccountAwards.ToHashSet(StringComparer.Ordinal)))).ToList();
@@ -154,7 +156,21 @@ public static class RunAnalysis
         return character with { OwnedProfileIds = owned, AccountArchetypes = fromAccount };
     }
 
-    private static RunInfo Convert(WorldSlot slot, RolledWorld world)
+    /// <summary>The floor plans of a run. They're an extra, so a save they can't be read from still shows everything else.</summary>
+    private static IReadOnlyDictionary<string, AreaPlan> PlansOf(lib.remnant2.saves.Model.SaveFile? save, WorldSlot slot)
+    {
+        try
+        {
+            if (save is not null) return AreaPlan.Read(save, slot);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine($"No floor plans: {e}");
+        }
+        return new Dictionary<string, AreaPlan>();
+    }
+
+    private static RunInfo Convert(WorldSlot slot, RolledWorld world, IReadOnlyDictionary<string, AreaPlan> plans)
     {
         var zones = world.AllZones.Select(z => new RunZone(
             z.Name,
@@ -167,7 +183,8 @@ public static class RunAnalysis
                     g.Name ?? l.Name,
                     g.Type,
                     g.Items.Select(ConvertItem).ToList())).ToList(),
-                l.Connections)).ToList())).ToList();
+                l.Connections,
+                plans.GetValueOrDefault(l.Name))).ToList())).ToList();
         return new RunInfo(
             slot,
             world.Difficulty,
