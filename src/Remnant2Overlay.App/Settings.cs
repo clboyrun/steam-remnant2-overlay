@@ -23,11 +23,11 @@ public sealed class Settings
     public string? UsmapPath { get; set; }
 
     public int CharacterIndex { get; set; }
-    public double Opacity { get; set; } = 0.92;
     public double? Left { get; set; }
     public double? Top { get; set; }
     public double Width { get; set; } = 720;
     public double Height { get; set; } = 640;
+    public bool Maximized { get; set; }
 
     /// <summary>Manual owned/missing overrides by asset name, per character index.</summary>
     public Dictionary<int, Dictionary<string, bool>> ManualOverrides { get; set; } = [];

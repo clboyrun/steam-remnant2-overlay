@@ -4,8 +4,7 @@
         xmlns:local="clr-namespace:Remnant2Overlay.App"
         xmlns:sr="clr-namespace:Remnant2Overlay.SaveReader;assembly=Remnant2Overlay.SaveReader"
         Title="Remnant 2 Overlay"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ResizeMode="CanResizeWithGrip"
+        Background="#1A1815" Topmost="True"
         MinWidth="420" MinHeight="300"
         FontFamily="Segoe UI" FontSize="13" Foreground="#E8E2D6">
 
@@ -103,23 +102,13 @@
         </DataTemplate>
     </Window.Resources>
 
-    <Border x:Name="Root" Background="{StaticResource Panel}" CornerRadius="8"
-            BorderBrush="#3A342C" BorderThickness="1" Opacity="{Binding Value, ElementName=OpacitySlider}">
+    <Border Background="{StaticResource Panel}">
         <DockPanel Margin="10">
 
-            <!-- Title bar: drag to move -->
-            <Grid DockPanel.Dock="Top" Margin="0,0,0,8" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseDown">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="REMNANT 2 OVERLAY" FontWeight="Bold" Foreground="{StaticResource Accent}" />
-                    <TextBlock Text="{Binding Summary}" Margin="12,0,0,0" Foreground="{StaticResource Muted}" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Text="Opacity" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,6,0" />
-                    <Slider x:Name="OpacitySlider" Width="80" Minimum="0.3" Maximum="1" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <Button Content="—" Style="{StaticResource FlatButton}" Click="Minimize_Click" ToolTip="Hide (Ctrl+Shift+O to show)" />
-                    <Button Content="✕" Style="{StaticResource FlatButton}" Margin="0" Click="Close_Click" />
-                </StackPanel>
-            </Grid>
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="REMNANT 2 OVERLAY" FontWeight="Bold" Foreground="{StaticResource Accent}" />
+                <TextBlock Text="{Binding Summary}" Margin="12,0,0,0" Foreground="{StaticResource Muted}" />
+            </StackPanel>
 
             <!-- Filters -->
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -175,7 +164,7 @@
 
             <!-- Status bar -->
             <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,14,0">
+                <WrapPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
                     <ToggleButton Content="Manual mode" IsChecked="{Binding ManualMode}" Padding="10,4" Margin="0,0,6,0"
                                   ToolTip="Click tiles to mark them owned or missing yourself" />
                     <Button Content="Clear manual" Style="{StaticResource FlatButton}" Click="ClearManual_Click" />

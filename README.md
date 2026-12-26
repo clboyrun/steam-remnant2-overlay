@@ -3,8 +3,8 @@
 A Windows companion window for Remnant 2 (Steam) that reads your save, shows which weapons, armor,
 mutators, rings, amulets, relics, relic fragments, traits and archetypes you own or are missing, and later suggests run paths for the missing ones.
 
-Steam's own overlay can't host third-party content, so this is a borderless, always-on-top window.
-Run the game in **borderless windowed** mode so the overlay can sit on top of it.
+Steam's own overlay can't host third-party content, so this is a normal window that stays on top.
+Put it on a second monitor, or run the game in **borderless windowed** mode so it can sit on top of the game.
 
 ## Projects
 
@@ -39,7 +39,8 @@ Run the game in **borderless windowed** mode so the overlay can sit on top of it
 - It reloads by itself whenever the game writes the save.
 - Owned items have a green border; missing items are dimmed. Hover a tile for where it drops.
 - Filter by category, world, owned/missing, or search by name or drop source.
-- **Ctrl+Shift+O** hides and shows the overlay. Drag the title bar to move it; the opacity slider is top right.
+- **Ctrl+Shift+O** minimizes the overlay to the taskbar and brings it back. It reopens where you left it, or on your
+  main screen if that monitor isn't connected.
 - **Run planning**: pick your campaign or adventure (it follows the one you're playing). Tiles are colored
   gold when the item is available in that run, purple when it rolled but needs a quest item or unlock first,
   red when it rolled but you already took or skipped it this run, and grey when it isn't in the run.
