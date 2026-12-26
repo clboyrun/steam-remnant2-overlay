@@ -55,7 +55,7 @@ public sealed class SaveSnapshot
     /// Raise when the overlay starts reading more from the same save, so an updated overlay replaces what an older
     /// one uploaded without waiting for the game to save again.
     /// </summary>
-    public const int CurrentReader = 1;
+    public const int CurrentReader = 2;
 
     public DateTimeOffset ReadAt { get; set; }
 
@@ -114,7 +114,10 @@ public sealed record RollSnapshot(string Roll, string? Where);
 
 public sealed record ZoneSnapshot(string World, string Story, bool StoryFinished, List<LocationSnapshot> Locations);
 
-public sealed record LocationSnapshot(string Name, List<string> WorldStones, List<SourceSnapshot> Sources);
+/// <param name="Connections">Names of the areas its doors lead to; null from an overlay that didn't send them yet.</param>
+/// <param name="IsCheckpoint">The last checkpoint is in this area.</param>
+public sealed record LocationSnapshot(string Name, List<string> WorldStones, List<SourceSnapshot> Sources,
+    List<string>? Connections = null, bool IsCheckpoint = false);
 
 public sealed record SourceSnapshot(string Name, string Kind, List<RunItemSnapshot> Items);
 

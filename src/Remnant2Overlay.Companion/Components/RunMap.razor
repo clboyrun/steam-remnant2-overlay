@@ -6,6 +6,7 @@
 }
 else
 {
+    <p class="muted small">Lines are doors between areas, and 🔑 marks quest items. Everything named in a box spawned in this run. The save says which area it's in, not the exact spot.</p>
     @foreach (var zone in run.Zones)
     {
         int zoneCount = Count(zone.Locations.SelectMany(l => l.Sources));
@@ -16,6 +17,7 @@ else
                     @(zone.World == "Ward 13" ? "" : $"{zone.Story}: {(zone.StoryFinished ? "story done" : "story in progress")} · ")@(zoneCount == 0 ? "nothing new" : $"{zoneCount} to collect")
                 </span>
             </summary>
+            <AreaMap Collection="Collection" Zone="zone" OpenItem="OpenItem" />
             @foreach (var location in zone.Locations)
             {
                 int count = Count(location.Sources);

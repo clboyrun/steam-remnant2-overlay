@@ -32,6 +32,7 @@
     <Compile Include="..\Remnant2Overlay.SaveReader\SaveFile.cs" Link="Shared\SaveFile.cs" />
     <EmbeddedResource Include="..\Remnant2Overlay.SaveReader\Data\items.json" LogicalName="Remnant2Overlay.Items.json" Link="Shared\items.json" />
     <EmbeddedResource Include="..\Remnant2Overlay.SaveReader\Data\key-items.json" LogicalName="Remnant2Overlay.KeyItems.json" Link="Shared\key-items.json" />
+    <Compile Include="..\Remnant2Overlay.SaveReader\AreaLayout.cs" Link="Shared\AreaLayout.cs" />
     <Compile Include="..\Remnant2Overlay.SaveReader\UnlockChains.cs" Link="Shared\UnlockChains.cs" />
   </ItemGroup>
 
