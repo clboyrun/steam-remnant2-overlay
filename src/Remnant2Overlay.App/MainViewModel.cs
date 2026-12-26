@@ -53,6 +53,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _showRunView;
     private ItemDetails? _details;
     private DateTimeOffset _saveReadAt;
+
+    // The save files' newest write time at the last load, and whether that load should be tried again.
+    private DateTimeOffset? _loadedSave;
+    private bool _loadIncomplete;
+    private int _retries;
     private string _syncStatus = "";
 
     public MainViewModel(Settings settings)
@@ -229,6 +234,26 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// Loads the save again if its files changed since the last load, for when Windows didn't report the change. A load
+    /// that couldn't read everything (the game was still writing) is tried a few more times.
+    /// </summary>
+    public void ReloadIfOutdated()
+    {
+        if (_settings.ProfilePath is not { } path || !File.Exists(path)) return;
+        if (NewestWrite(path) != _loadedSave) LoadSave(path);
+        else if (_loadIncomplete && _retries < 3)
+        {
+            _retries++;
+            LoadSave(path);
+        }
+    }
+
+    private static DateTimeOffset NewestWrite(string path) =>
+        Directory.EnumerateFiles(Path.GetDirectoryName(Path.GetFullPath(path))!, "*.sav")
+            .Select(f => new DateTimeOffset(File.GetLastWriteTimeUtc(f)))
+            .DefaultIfEmpty(DateTimeOffset.UtcNow).Max();
+
     public void LoadSave(string? path)
     {
         path ??= _settings.ProfilePath ?? FindDefaultProfile();
@@ -241,12 +266,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
 
+        // The newest save file's write time, so an overlay restart doesn't count as a newer save for the phone. Taken
+        // before reading: if the game writes during the read, the next load has a later time and replaces this one.
+        var written = NewestWrite(path);
+        if (written != _loadedSave) _retries = 0;
+        _loadedSave = written;
+        _loadIncomplete = true;
+
         try
         {
             // Full analysis: inventory plus rolled campaign/adventure worlds.
             _characters = RunAnalysis.Analyze(Path.GetDirectoryName(Path.GetFullPath(path))!);
             _fallbackInventories = [];
             _settings.ProfilePath = path;
+            _saveReadAt = written;
+            _loadIncomplete = false;
             Status = $"Loaded {Path.GetFileName(path)} at {DateTime.Now:t}";
         }
         catch (Exception analysisError)
@@ -258,6 +292,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 _fallbackInventories = ProfileReader.ReadFile(path);
                 _characters = [];
                 _settings.ProfilePath = path;
+                _saveReadAt = written;
                 Status = $"Run info unavailable ({analysisError.Message}); showing inventory only.";
             }
             catch (Exception e)
@@ -265,11 +300,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 Status = $"Could not read save: {e.Message}";
             }
         }
-
-        // The newest save file's write time, so an overlay restart doesn't count as a newer save for the phone.
-        _saveReadAt = Directory.EnumerateFiles(Path.GetDirectoryName(Path.GetFullPath(path))!, "*.sav")
-            .Select(f => new DateTimeOffset(File.GetLastWriteTimeUtc(f)))
-            .DefaultIfEmpty(DateTimeOffset.UtcNow).Max();
 
         Changed(nameof(CharacterNames));
         if (_characterIndex >= Math.Max(_characters.Count, _fallbackInventories.Count)) _characterIndex = 0;

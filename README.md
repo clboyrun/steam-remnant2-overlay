@@ -93,6 +93,8 @@ Phone sync is automatic once `google-client.json` is in place: the first time th
 for Google sign-in; after that it signs in by itself on every start. It syncs after every refresh (each time the game
 writes the save, which is also when the in-game view updates, and when you switch character or run), after manual
 changes, and checks for the phone's changes every minute. The status line under the buttons shows the last sync.
+If Google's sign-in has run out, starting the overlay opens your browser to sign in again; if it runs out while the
+overlay is open, the **Phone sync** button turns off and the status line says so. Click it to sign in again.
 The **Phone sync** button turns it off (signs out, leaving the file in Drive) and back on.
 
 ### Hosting the phone app

@@ -1,6 +1,8 @@
 using System.IO;
+using System.Net;
 using System.Net.Http;
 using Google.Apis.Auth.OAuth2;
+using Google.Apis.Auth.OAuth2.Responses;
 using Google.Apis.Util.Store;
 using Remnant2Overlay.Sync;
 
@@ -33,7 +35,20 @@ public sealed class PhoneSync
         var secrets = GoogleClientSecrets.FromFile(ClientFile).Secrets;
         _credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
             secrets, [DriveAppDataStore.Scope], "user", ct, new FileDataStore(TokenDir, fullPath: true));
-        _store = new DriveAppDataStore(Http, token => _credential.GetAccessTokenForRequestAsync(cancellationToken: token));
+        _store = new DriveAppDataStore(Http, GetTokenAsync);
+    }
+
+    private async Task<string> GetTokenAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _credential!.GetAccessTokenForRequestAsync(cancellationToken: ct);
+        }
+        catch (TokenResponseException e) when (e.Error?.Error == "invalid_grant")
+        {
+            // The saved sign-in ran out (after 7 days while the Google Cloud project is in testing mode) or was revoked.
+            throw new DriveSyncException(HttpStatusCode.Unauthorized, "Google sign-in expired or was revoked.");
+        }
     }
 
     /// <summary>Forgets the saved token and revokes it with Google. The sync file stays in Drive.</summary>
