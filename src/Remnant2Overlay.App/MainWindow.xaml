@@ -121,6 +121,76 @@
             </DataTemplate.Triggers>
         </DataTemplate>
 
+        <!-- The area map: a world, its areas and what's in them -->
+        <DataTemplate x:Key="MapRowTemplate" DataType="{x:Type local:MapRow}">
+            <TextBlock x:Name="Row" Height="18" Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Tooltip}"
+                       Foreground="{StaticResource Muted}" Background="Transparent" FontSize="12" MouseLeftButtonUp="MapRow_Click" />
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Spawned}" Value="True">
+                    <Setter TargetName="Row" Property="FontWeight" Value="SemiBold" />
+                    <Setter TargetName="Row" Property="Foreground" Value="{StaticResource AvailableBrush}" />
+                    <Setter TargetName="Row" Property="Cursor" Value="Hand" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.NeedsPrerequisite}">
+                    <Setter TargetName="Row" Property="Foreground" Value="#B99CF0" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.MissedThisRun}">
+                    <Setter TargetName="Row" Property="TextDecorations" Value="Strikethrough" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="MapBoxTemplate" DataType="{x:Type local:MapBox}">
+            <Border x:Name="Box" Width="{Binding Width}" Height="{Binding Height}" Padding="8,7" CornerRadius="6"
+                    Background="{StaticResource PanelLight}" BorderBrush="{StaticResource NotHereBrush}" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Height="20" Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                    <TextBlock x:Name="Here" Height="18" Text="Your last checkpoint" FontSize="11" Foreground="{StaticResource OwnedBrush}" Visibility="Collapsed" />
+                    <TextBlock Height="18" Text="{Binding Stones}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Stones}" Visibility="{Binding Stones, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource MapRowTemplate}" />
+                    <TextBlock Height="18" Text="{Binding LeadsOut}" FontSize="11" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding LeadsOut}" Visibility="{Binding LeadsOut, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                    <TextBlock Height="18" Text="{Binding Footer}" FontSize="11" Foreground="{StaticResource Muted}"
+                               Visibility="{Binding Footer, Converter={x:Static local:NullToCollapsed.Instance}}" />
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsHere}" Value="True">
+                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource OwnedBrush}" />
+                    <Setter TargetName="Here" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="MapZoneTemplate" DataType="{x:Type local:MapZone}">
+            <StackPanel Margin="2,0,2,20">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Accent}" />
+                    <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" FontSize="11" Margin="10,0,0,2" VerticalAlignment="Bottom" />
+                </StackPanel>
+                <Grid Width="{Binding Width}" Height="{Binding Height}" HorizontalAlignment="Left">
+                    <ItemsControl ItemsSource="{Binding Links}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate><Path Data="{Binding}" Stroke="{StaticResource Muted}" StrokeThickness="2" /></DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Boxes}" ItemTemplate="{StaticResource MapBoxTemplate}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style>
+                                <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                    </ItemsControl>
+                </Grid>
+                <Expander Header="{Binding NotRolledTitle}" Foreground="{StaticResource Muted}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                          Visibility="{Binding HasNotRolled, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding NotRolled}" ItemTemplate="{StaticResource MapRowTemplate}" Margin="20,4,0,0" />
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
+
         <!-- Rows of the run map and the current area -->
         <Style x:Key="RunNodeStyle" TargetType="TreeViewItem">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
@@ -177,6 +247,8 @@
                               ToolTip="Campaign or adventure to plan for" />
                     <ToggleButton Content="Run map" IsChecked="{Binding ShowRunView}" Padding="10,2"
                                   ToolTip="Show the rolled worlds, locations and drop sources" />
+                    <ToggleButton Content="Area map" IsChecked="{Binding ShowMapView}" Padding="10,2" Margin="6,0,0,0"
+                                  ToolTip="Show how the run's areas connect, and what's in each" />
                     <ToggleButton Content="Current area" IsChecked="{Binding ShowAreaView}" Padding="10,2" Margin="6,0,0,0"
                                   ToolTip="Show the area of your last checkpoint: items, what they need, and where its doors lead" />
                 </WrapPanel>
@@ -327,6 +399,14 @@
                       ItemContainerStyle="{StaticResource RunNodeStyle}" ItemTemplate="{StaticResource RunNodeTemplate}"
                       Visibility="{Binding ShowRunView, Converter={StaticResource BoolToVis}}">
             </TreeView>
+
+            <DockPanel Visibility="{Binding ShowMapView, Converter={StaticResource BoolToVis}}">
+                <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" Margin="2,0,0,6"
+                           Text="Lines are doors between areas. Highlighted items spawned in this run, and 🔑 marks quest items. The save says which area each thing is in, not the exact spot." />
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding AreaMap}" ItemTemplate="{StaticResource MapZoneTemplate}" />
+                </ScrollViewer>
+            </DockPanel>
 
             <DockPanel Visibility="{Binding ShowAreaView, Converter={StaticResource BoolToVis}}">
                 <StackPanel DockPanel.Dock="Top" Margin="2,0,0,8">

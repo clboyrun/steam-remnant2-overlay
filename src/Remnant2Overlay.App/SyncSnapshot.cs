@@ -51,7 +51,8 @@ public static class SyncSnapshot
                 z.Locations.Select(l => new LocationSnapshot(l.Name, [.. l.WorldStones],
                     l.Sources.Select(s => new SourceSnapshot(s.Name, s.Kind,
                         s.Items.Select(i => new RunItemSnapshot(i.Id, i.Name, i.Type, i.Status.ToString(), i.Prerequisite, i.HasRequiredMaterial))
-                            .ToList())).ToList())).ToList())).ToList(),
+                            .ToList())).ToList(),
+                    [.. l.Connections ?? []], run.Area is { } area && area.World == z.World && area.Location == l.Name)).ToList())).ToList(),
             // Owned items are already in the character's Owned list; leaving them out keeps the file small.
             Items = statuses
                 .Where(s => s.Status != RunItemStatus.Owned)

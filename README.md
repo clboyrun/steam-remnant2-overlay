@@ -47,6 +47,9 @@ Put it on a second monitor, or run the game in **borderless windowed** mode so i
   Hover for the reason and exact location. **Run map** shows the rolled worlds, locations (with world
   stones), bosses, events, dungeons and vendors that still have something for you. The banner says when a
   run has nothing new left, and the line below it shows story progress and quest items held.
+- **Area map** draws each world of the run with its areas as boxes and the doors between them as lines. Each box lists
+  what's in that area, with what spawned and is still to get highlighted, and 🔑 on quest items. It shows which areas are
+  next to each other, not distances or exact spots. The phone app has it at the top of each world in its Run map.
 - **Current area** shows the area of your last checkpoint: the items you don't have there and what they need (with
   where to get it in this run), the quest items to pick up, and where its doors lead. The save doesn't record where
   you're standing, so it can be one area behind until the game saves again.

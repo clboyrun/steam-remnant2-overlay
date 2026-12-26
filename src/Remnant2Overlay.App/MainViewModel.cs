@@ -52,6 +52,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private bool _nothingLeft;
     private bool _showRunView;
     private bool _showAreaView;
+    private bool _showMapView;
     private string _areaTitle = "";
     private string _areaNote = "";
     private ItemDetails? _details;
@@ -82,6 +83,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICollectionView View { get; }
     public ObservableCollection<RunNode> RunTree { get; } = [];
     public ObservableCollection<RunNode> AreaTree { get; } = [];
+    public ObservableCollection<MapZone> AreaMap { get; } = [];
     public ObservableCollection<RunChoice> Runs { get; } = [];
 
     public IReadOnlyList<CategoryFilter> Categories { get; } =
@@ -151,9 +153,23 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
     public string Search { get => _search; set { if (Set(ref _search, value)) Refresh(); } }
     public bool ManualMode { get => _manualMode; set => Set(ref _manualMode, value); }
-    public bool ShowRunView { get => _showRunView; set { if (Set(ref _showRunView, value)) { if (value) ShowAreaView = false; Changed(nameof(ShowTiles)); } } }
-    public bool ShowAreaView { get => _showAreaView; set { if (Set(ref _showAreaView, value)) { if (value) ShowRunView = false; Changed(nameof(ShowTiles)); } } }
-    public bool ShowTiles => !_showRunView && !_showAreaView;
+    // One of these at a time; the item tiles show when none is on.
+    public bool ShowRunView { get => _showRunView; set { if (Set(ref _showRunView, value)) ViewChanged(value, nameof(ShowRunView)); } }
+    public bool ShowAreaView { get => _showAreaView; set { if (Set(ref _showAreaView, value)) ViewChanged(value, nameof(ShowAreaView)); } }
+    public bool ShowMapView { get => _showMapView; set { if (Set(ref _showMapView, value)) ViewChanged(value, nameof(ShowMapView)); } }
+    public bool ShowTiles => !_showRunView && !_showAreaView && !_showMapView;
+
+    private void ViewChanged(bool on, string view)
+    {
+        if (on)
+        {
+            if (view != nameof(ShowRunView)) ShowRunView = false;
+            if (view != nameof(ShowAreaView)) ShowAreaView = false;
+            if (view != nameof(ShowMapView)) ShowMapView = false;
+        }
+        Changed(nameof(ShowTiles));
+    }
+
     public string AreaTitle { get => _areaTitle; private set => Set(ref _areaTitle, value); }
     public string AreaNote { get => _areaNote; private set => Set(ref _areaNote, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
@@ -642,9 +658,49 @@ public sealed class MainViewModel : INotifyPropertyChanged
         });
     }
 
+    /// <summary>The run's worlds as maps of connected areas, with the items and quest items in each.</summary>
+    private void BuildAreaMap()
+    {
+        AreaMap.Clear();
+        if (CurrentCharacter is not { } character || CurrentRun is not { } run) return;
+        var tilesById = Tiles.ToDictionary(t => t.Item.Id);
+
+        foreach (var zone in run.Zones)
+        {
+            var areas = zone.Locations.Select(location =>
+            {
+                var guide = AreaGuide.For(_db, character, run, location);
+                string Place(string source) => source == location.Name ? "Somewhere in this area" : $"{source}, somewhere in this area";
+                var rows = guide.Items.Select(i => (Found: i, Tile: tilesById[i.Item.Id])).Where(i => !i.Tile.Owned)
+                    .Select(i => new MapRow(i.Tile.Name, i.Tile.Status, i.Found.Item.Id,
+                        string.Join(Environment.NewLine, new[] { Place(i.Found.Source), i.Tile.Reason, i.Found.Item.HowToGet }.Where(t => !string.IsNullOrEmpty(t)))))
+                    .Concat(guide.KeyItems.Where(k => !k.Taken).Select(k => new MapRow($"🔑 {k.Name}", RunItemStatus.Available, null,
+                        string.Join(Environment.NewLine, new[] { "Quest item or material", Place(k.Source) }
+                            .Concat(_db.Chains.OpensUp(k.Id, Has).Select(s => $"{new string(' ', s.Depth * 4)}opens up {s.Name}"))))))
+                    .OrderBy(r => r.Spawned ? 0 : 1).ThenBy(r => r.Status).ToList();
+                int owned = guide.Items.Count(i => tilesById[i.Item.Id].Owned);
+                bool isHere = run.Area is { } here && here.World == zone.World && here.Location == location.Name;
+                var leadsOut = AreaLayout.LeadsOut(location.Connections, zone.Locations.Select(l => l.Name));
+                return (Location: location, Rows: rows, LeadsOut: leadsOut.Count == 0 ? null : "→ " + string.Join(", ", leadsOut), Footer: owned == 0 ? null : $"✓ {owned} you already have", IsHere: isHere);
+            }).ToList();
+
+            var layout = AreaLayout.Of(areas.Select(a => new AreaNode(a.Location.Name, a.Location.Connections ?? [],
+                MapBox.HeightFor(a.Location, a.IsHere, a.Rows.Count, a.LeadsOut, a.Footer))).ToList());
+            int left = areas.Sum(a => a.Rows.Count(r => r.Spawned && r.ItemId is not null));
+            var notRolled = Tiles.Where(t => !t.Owned && t.Status == RunItemStatus.NotRolled && RunAnalysis.IsFoundIn(t.Item, zone.World))
+                .Select(t => new MapRow(t.Name, t.Status, t.Item.Id, string.Join(Environment.NewLine, new[] { t.Reason, t.Item.HowToGet }.Where(x => x is not null)))).ToList();
+            AreaMap.Add(new MapZone(zone.World,
+                (zone.World == "Ward 13" ? "" : $"{zone.Story}: {(zone.StoryFinished ? "story done" : "story in progress")}  ·  ") + (left == 0 ? "nothing new" : $"{left} to collect"),
+                layout.Width, layout.Height,
+                areas.Select((a, i) => new MapBox(layout.Boxes[i], a.Location, a.IsHere, a.Rows, a.LeadsOut, a.Footer)).ToList(),
+                layout.Links.Select(l => l.Path).ToList(), notRolled));
+        }
+    }
+
     private void BuildRunTree()
     {
         BuildAreaTree();
+        BuildAreaMap();
         RunTree.Clear();
         var run = CurrentRun;
         if (run is null)

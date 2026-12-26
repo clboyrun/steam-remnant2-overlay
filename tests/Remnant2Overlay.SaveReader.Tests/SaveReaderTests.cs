@@ -513,3 +513,44 @@ public class UnlockChainTests
         }
     }
 }
+
+public class AreaLayoutTests
+{
+    private static AreaLayout Of(params (string Name, string[] To)[] areas) =>
+        AreaLayout.Of(areas.Select((a, i) => new AreaNode(a.Name, a.To, 60 + i * 30)).ToList());
+
+    private static void NoOverlap(AreaLayout layout)
+    {
+        foreach (var (a, i) in layout.Boxes.Select((b, i) => (b, i)))
+        {
+            Assert.InRange(a.X, 0, layout.Width - a.Width);
+            Assert.InRange(a.Y, 0, layout.Height - a.Height);
+            foreach (var b in layout.Boxes.Skip(i + 1))
+                Assert.True(a.X + a.Width <= b.X || b.X + b.Width <= a.X || a.Y + a.Height <= b.Y || b.Y + b.Height <= a.Y);
+        }
+    }
+
+    [Fact]
+    public void AreasGoBelowTheOneThatLeadsToThem()
+    {
+        // Two ways out of the start, a double door, and a link that only one side names.
+        var layout = Of(("Start", ["Left", "Right x2"]), ("Left", ["Start", "Boss"]), ("Right", ["Start"]), ("Boss", []));
+
+        NoOverlap(layout);
+        Assert.Equal(layout.Boxes[1].Y, layout.Boxes[2].Y);
+        Assert.True(layout.Boxes[0].Y < layout.Boxes[1].Y && layout.Boxes[1].Y < layout.Boxes[3].Y);
+        Assert.Equal([(0, 1), (0, 2), (1, 3)], layout.Links.Select(l => (l.From, l.To)).Order());
+        Assert.StartsWith("M ", layout.Links[0].Path);
+    }
+
+    [Fact]
+    public void LoopsUnknownNamesAndLooseAreasAreFine()
+    {
+        var layout = Of(("A", ["B", "C", "A", "Nowhere"]), ("B", ["A", "C"]), ("C", ["B", "A"]), ("Alone", []), ("Pair 1", ["Pair 2"]), ("Pair 2", ["Pair 1"]));
+
+        NoOverlap(layout);
+        Assert.Equal([(0, 1), (0, 2), (1, 2), (4, 5)], layout.Links.Select(l => (l.From, l.To)).Order());
+        Assert.Empty(AreaLayout.Of([]).Boxes);
+        Assert.Equal(["The Labyrinth"], AreaLayout.LeadsOut(["B x2", "The Labyrinth", "C"], ["A", "B", "C"]));
+    }
+}

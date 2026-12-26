@@ -297,6 +297,11 @@ public partial class MainWindow : Window
         if (e.NewValue is RunNode { ItemId: { } id }) _vm.ShowDetails(id);
     }
 
+    private void MapRow_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: MapRow { ItemId: { } id } }) _vm.ShowDetails(id);
+    }
+
     private void CloseDetails_Click(object sender, RoutedEventArgs e) => _vm.CloseDetails();
 
     private void OpenSave_Click(object sender, RoutedEventArgs e)

@@ -234,6 +234,10 @@ public static class RunAnalysis
     public static IReadOnlyList<string> MissingRequirements(string? prerequisite, CharacterRuns? character, RunInfo? run) =>
         CheckPrerequisites(prerequisite, character, run).Where(r => r.Met == false).Select(r => r.Label).ToList();
 
+    /// <summary>Whether the item is found in this world, by its name in a run (Losomn).</summary>
+    public static bool IsFoundIn(ItemInfo item, string worldName) =>
+        WorldIdToName.GetValueOrDefault(item.RandomDropWorldId ?? item.World ?? "") == worldName;
+
     /// <summary>Status of every tracked item for one character in one run.</summary>
     public static IReadOnlyList<ItemRunStatus> Evaluate(ItemDatabase db, CharacterRuns character, RunInfo run)
     {
