@@ -298,6 +298,59 @@ public class RunAnalysisTests
     }
 
     [Fact]
+    public void AreaGuide_ShowsItemsWithWhatTheyNeedAndWhere()
+    {
+        const string anklet = "Quest_Item_CharnelHouse_Anklet";
+        var house = new RunLocation("Charnel House", [], [new RunSource("Dria", "Event",
+            [Item("Ring_RingOfRetribution", RunItemStatus.Available), new RunItem("Material_Scraps", "Scraps", "material", RunItemStatus.Available, null, false)])]);
+        var parish = new RunLocation("Morrow Parish", [], [new RunSource("Morrow Parish", "Location",
+            [new RunItem(anklet, "Dria's Anklet", "quest_item", RunItemStatus.Available, null, false)])]);
+        var run = new RunInfo(lib.remnant2.analyzer.Enums.WorldSlot.Adventure, "Survivor", null,
+            [new RunZone("Losomn", "The One True King", false, [house, parish])], []);
+
+        var need = Assert.Single(Assert.Single(AreaGuide.For(Db, Character(run), run, house).Items).Needs);
+        Assert.Equal(("Dria's Anklet", false, "Losomn › Morrow Parish"), (need.Name, need.Met, need.Where));
+        // Everyday materials aren't worth a line.
+        Assert.Empty(AreaGuide.For(Db, Character(run), run, house).KeyItems);
+
+        var key = Assert.Single(AreaGuide.For(Db, Character(run), run, parish).KeyItems);
+        Assert.False(key.Taken);
+        Assert.Equal("Ring_RingOfRetribution", Assert.Single(key.For).Id);
+        var holding = run with { QuestItemIds = new HashSet<string> { anklet } };
+        Assert.True(Assert.Single(AreaGuide.For(Db, Character(holding), holding, parish).KeyItems).Taken);
+        Assert.True(Assert.Single(Assert.Single(AreaGuide.For(Db, Character(holding), holding, house).Items).Needs).Met);
+    }
+
+    [Fact]
+    public void AreaGuide_HandlesEveryItem()
+    {
+        var run = Run(Db.Items.Select(i => Item(i.Id, RunItemStatus.Available)).ToArray());
+
+        Assert.Equal(Db.Items.Count, AreaGuide.For(Db, Character(run), run, run.Zones[0].Locations[0]).Items.Count);
+    }
+
+    [Fact]
+    public void AreaGuide_FindsTheAreaOfTheLastCheckpoint()
+    {
+        RunZone[] zones =
+        [
+            new("Yaesha", "The Red Throne", false,
+                [new RunLocation("Ancient Canopy", [], []), new RunLocation("Ancient Canopy/Luminous Vale", ["Walt's Camp"], [])]),
+        ];
+        RunArea? AreaOf(string name, lib.remnant2.analyzer.Enums.RespawnPointType type) =>
+            AreaGuide.AreaOf(new lib.remnant2.analyzer.Model.RespawnPoint(name, type), zones);
+
+        Assert.Equal(new RunArea("Yaesha", "Ancient Canopy/Luminous Vale", "world stone Walt's Camp"),
+            AreaOf("Walt's Camp", lib.remnant2.analyzer.Enums.RespawnPointType.WorldStone));
+        Assert.Equal(new RunArea("Yaesha", "Ancient Canopy", "checkpoint"),
+            AreaOf("Ancient Canopy", lib.remnant2.analyzer.Enums.RespawnPointType.Checkpoint));
+        Assert.Equal(new RunArea("Yaesha", "Ancient Canopy/Luminous Vale", "entrance to Endaira's End"),
+            AreaOf("Ancient Canopy/Luminous Vale/Endaira's End", lib.remnant2.analyzer.Enums.RespawnPointType.ZoneTransition));
+        Assert.Null(AreaOf("Somewhere", lib.remnant2.analyzer.Enums.RespawnPointType.Checkpoint));
+        Assert.Null(AreaGuide.AreaOf(null, zones));
+    }
+
+    [Fact]
     public void Evaluate_TellsRolledRingsFromPossibleOnes()
     {
         var run = new RunInfo(lib.remnant2.analyzer.Enums.WorldSlot.Adventure, "Survivor", null,

@@ -51,6 +51,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private string _questStatus = "";
     private bool _nothingLeft;
     private bool _showRunView;
+    private bool _showAreaView;
+    private string _areaTitle = "";
+    private string _areaNote = "";
     private ItemDetails? _details;
     private DateTimeOffset _saveReadAt;
     private string _syncStatus = "";
@@ -73,6 +76,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ObservableCollection<ItemTileViewModel> Tiles { get; }
     public ICollectionView View { get; }
     public ObservableCollection<RunNode> RunTree { get; } = [];
+    public ObservableCollection<RunNode> AreaTree { get; } = [];
     public ObservableCollection<RunChoice> Runs { get; } = [];
 
     public IReadOnlyList<CategoryFilter> Categories { get; } =
@@ -142,7 +146,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
     }
     public string Search { get => _search; set { if (Set(ref _search, value)) Refresh(); } }
     public bool ManualMode { get => _manualMode; set => Set(ref _manualMode, value); }
-    public bool ShowRunView { get => _showRunView; set => Set(ref _showRunView, value); }
+    public bool ShowRunView { get => _showRunView; set { if (Set(ref _showRunView, value)) { if (value) ShowAreaView = false; Changed(nameof(ShowTiles)); } } }
+    public bool ShowAreaView { get => _showAreaView; set { if (Set(ref _showAreaView, value)) { if (value) ShowRunView = false; Changed(nameof(ShowTiles)); } } }
+    public bool ShowTiles => !_showRunView && !_showAreaView;
+    public string AreaTitle { get => _areaTitle; private set => Set(ref _areaTitle, value); }
+    public string AreaNote { get => _areaNote; private set => Set(ref _areaNote, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public string IconStatus { get => _iconStatus; private set => Set(ref _iconStatus, value); }
     public string SyncStatus { get => _syncStatus; set => Set(ref _syncStatus, value); }
@@ -524,8 +532,68 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Changed(nameof(Run));
     }
 
+    /// <summary>The area of the last checkpoint: what's left to get there, what that needs, and where its doors lead.</summary>
+    private void BuildAreaTree()
+    {
+        AreaTree.Clear();
+        AreaTitle = "Area unknown";
+        AreaNote = "The save doesn't show an area for this run yet. It updates when the game saves, at a world stone or checkpoint.";
+        if (CurrentCharacter is not { } character || CurrentRun is not { Area: { } area } run) return;
+
+        var world = run.Zones.First(z => z.World == area.World);
+        var location = world.Locations.First(l => l.Name == area.Location);
+        AreaTitle = $"{area.Location}  ·  {area.World}";
+        AreaNote = $"Your last checkpoint: {area.Checkpoint}, from the save written {_saveReadAt.ToLocalTime():t}. "
+                   + "The save doesn't show where you're standing, so this can be one area behind.";
+
+        var tilesById = Tiles.ToDictionary(t => t.Item.Id);
+        var guide = AreaGuide.For(_db, character, run, location);
+
+        var items = guide.Items.Where(i => !tilesById[i.Item.Id].Owned).OrderBy(i => tilesById[i.Item.Id].Status).Select(i =>
+        {
+            var tile = tilesById[i.Item.Id];
+            return new RunNode
+            {
+                Title = tile.Name,
+                Detail = tile.Status switch
+                {
+                    RunItemStatus.MissedThisRun => "already taken or skipped this run",
+                    _ when i.Item.IsRandomStock => "Cass may have it",
+                    _ => i.Source == location.Name ? "around the area" : i.Source,
+                },
+                Status = tile.Status,
+                ItemId = i.Item.Id,
+                IsExpanded = i.Needs.Any(n => n.Met == false),
+                Children = i.Needs.Select(n => new RunNode
+                {
+                    Title = $"{(n.Met switch { true => "✓", false => "✗", null => "?" })} {n.Name}",
+                    Detail = n.Met == true ? "you have it" : n.Where is { } where ? $"get it at {where}" : null,
+                }).ToList(),
+            };
+        }).ToList();
+        AddSection("Items you don't have", items, "nothing new here");
+
+        AddSection("Quest items and materials here", guide.KeyItems.Select(k => new RunNode
+        {
+            Title = $"{(k.Taken ? "✓" : "✗")} {k.Name}",
+            Detail = (k.Taken ? "taken" : k.Source == location.Name ? "around the area" : k.Source)
+                     + (k.For.Count > 0 ? $"  ·  for {string.Join(", ", k.For.Select(i => i.DisplayName))}" : ""),
+        }).ToList(), "none known");
+
+        AddSection("Leads to", (location.Connections ?? []).Select(name => new RunNode { Title = name }).ToList(), "none");
+
+        void AddSection(string title, List<RunNode> children, string none) => AreaTree.Add(new RunNode
+        {
+            Title = title,
+            Detail = children.Count == 0 ? none : $"{children.Count}",
+            IsExpanded = true,
+            Children = children,
+        });
+    }
+
     private void BuildRunTree()
     {
+        BuildAreaTree();
         RunTree.Clear();
         var run = CurrentRun;
         if (run is null)

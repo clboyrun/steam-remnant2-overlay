@@ -47,6 +47,9 @@ Put it on a second monitor, or run the game in **borderless windowed** mode so i
   Hover for the reason and exact location. **Run map** shows the rolled worlds, locations (with world
   stones), bosses, events, dungeons and vendors that still have something for you. The banner says when a
   run has nothing new left, and the line below it shows story progress and quest items held.
+- **Current area** shows the area of your last checkpoint: the items you don't have there and what they need (with
+  where to get it in this run), the quest items to pick up, and where its doors lead. The save doesn't record where
+  you're standing, so it can be one area behind until the game saves again.
 - **Archetypes** count as owned when the character has the engram or has the archetype equipped, and when the archetype
   is unlocked on your account. In that last case the details say to buy the engram from Wallace in Ward 13.
 - **Random rings and amulets**: the save names the random drops in each location of the run, so they show as available
