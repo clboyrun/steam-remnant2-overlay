@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private readonly Settings _settings = Settings.Load();
     private readonly MainViewModel _vm;
     private readonly DispatcherTimer _reloadDebounce = new() { Interval = TimeSpan.FromSeconds(1.5) };
+    private readonly DispatcherTimer _saveCheck = new() { Interval = TimeSpan.FromMinutes(1) };
     private FileSystemWatcher? _watcher;
 
     // Phone sync: upload a few seconds after a change settles, and check for the phone's changes every minute.
@@ -46,6 +47,9 @@ public partial class MainWindow : Window
             _reloadDebounce.Stop();
             _vm.LoadSave(_settings.ProfilePath);
         };
+
+        _saveCheck.Tick += (_, _) => _vm.ReloadIfOutdated();
+        _saveCheck.Start();
 
         _syncDebounce.Tick += (_, _) =>
         {
@@ -83,13 +87,18 @@ public partial class MainWindow : Window
 
         try
         {
-            _vm.SyncStatus = "Phone sync: signing in with Google (check your browser)…";
-            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-            await _phoneSync.SignInAsync(timeout.Token);
-            _settings.PhoneSyncOff = false;
-            PhoneSyncToggle.IsChecked = true;
-            _syncPoll.Start();
-            await SyncPhoneAsync();
+            // Google accepts a saved sign-in without checking it, so an expired one only shows at the first sync. That
+            // sync forgets it, and the second round opens the browser to sign in again.
+            for (int round = 0; round < 2 && !_phoneSync.SignedIn; round++)
+            {
+                _vm.SyncStatus = "Phone sync: signing in with Google (check your browser)…";
+                using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+                await _phoneSync.SignInAsync(timeout.Token);
+                _settings.PhoneSyncOff = false;
+                PhoneSyncToggle.IsChecked = true;
+                _syncPoll.Start();
+                await SyncPhoneAsync();
+            }
         }
         catch (Exception e)
         {
@@ -118,6 +127,15 @@ public partial class MainWindow : Window
                 _vm.ApplySynced(merged);
                 _vm.SyncStatus = $"Phone sync: up to date at {DateTime.Now:t}";
             } while (_syncAgain);
+        }
+        catch (Remnant2Overlay.Sync.DriveSyncException e) when (e.Status == System.Net.HttpStatusCode.Unauthorized)
+        {
+            // Nothing reaches the phone until the user signs in again, so turn the button off to show it.
+            _syncPoll.Stop();
+            _syncDebounce.Stop();
+            await _phoneSync.SignOutAsync();
+            PhoneSyncToggle.IsChecked = false;
+            _vm.SyncStatus = "Phone sync STOPPED: your Google sign-in ran out. Click Phone sync to sign in again.";
         }
         catch (Remnant2Overlay.Sync.DriveSyncException e) when (e.NeedsSignIn)
         {
@@ -170,14 +188,18 @@ public partial class MainWindow : Window
         // Watch profile.sav and save_N.sav: the world save changes when you roll or progress a run.
         _watcher = new FileSystemWatcher(Path.GetDirectoryName(path)!, "*.sav")
         {
-            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size,
-            EnableRaisingEvents = true,
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
         };
-        _watcher.Changed += (_, _) => Dispatcher.BeginInvoke(() =>
+        void SaveWritten(object sender, FileSystemEventArgs e) => Dispatcher.BeginInvoke(() =>
         {
             _reloadDebounce.Stop();
             _reloadDebounce.Start();
         });
+        // A save can also be replaced by a new file instead of written in place.
+        _watcher.Changed += SaveWritten;
+        _watcher.Created += SaveWritten;
+        _watcher.Renamed += SaveWritten;
+        _watcher.EnableRaisingEvents = true;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -251,6 +273,7 @@ public partial class MainWindow : Window
         UnregisterHotKey(new WindowInteropHelper(this).Handle, HotkeyId);
         _vm.CancelIconSync();
         _watcher?.Dispose();
+        _saveCheck.Stop();
         _syncPoll.Stop();
         _syncDebounce.Stop();
         base.OnClosing(e);

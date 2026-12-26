@@ -67,8 +67,8 @@ The phone companion shows the same items, run map and quest status as the overla
 missing and pick the adventure world from your phone. The overlay and the phone share one file in your Google
 Drive's hidden **app data** folder: only this app can read it, it doesn't show up in your Drive, and it doesn't
 count against anything you can see. The overlay uploads after every refresh and manual change and checks for
-the phone's changes every minute; the phone syncs when you open it or tap **Sync**. Manual marks made on both sides
-are merged item by item (the later change wins).
+the phone's changes every minute; the phone checks when you open or return to it, every minute while it's on screen,
+and when you tap **Sync**. Manual marks made on both sides are merged item by item (the later change wins).
 
 The **Rings** tab sorts every ring by where it stands in the run: in it (with the location), possible in a world you
 rolled but not in this run, maybe at Cass, already taken, or from a place or world you didn't roll.
@@ -97,6 +97,8 @@ Phone sync is automatic once `google-client.json` is in place: the first time th
 for Google sign-in; after that it signs in by itself on every start. It syncs after every refresh (each time the game
 writes the save, which is also when the in-game view updates, and when you switch character or run), after manual
 changes, and checks for the phone's changes every minute. The status line under the buttons shows the last sync.
+If Google's sign-in has run out, starting the overlay opens your browser to sign in again; if it runs out while the
+overlay is open, the **Phone sync** button turns off and the status line says so. Click it to sign in again.
 The **Phone sync** button turns it off (signs out, leaving the file in Drive) and back on.
 
 ### Hosting the phone app
@@ -113,7 +115,7 @@ push to `main` that touches it, and on demand from the Actions tab:
 
 On the phone, open the site, tap **Sign in**, and add it to the home screen (Chrome: menu → *Add to Home screen*;
 Safari: Share → *Add to Home Screen*). It opens with the last synced data even offline. Google's sign-in token lasts
-about an hour, after which the button says **Sign in** again; one tap renews it.
+about an hour, after which it stops checking and the button says **Sign in** again; one tap renews it.
 
 To run it locally: `dotnet run --project src/Remnant2Overlay.Companion` and open http://localhost:5280.
 

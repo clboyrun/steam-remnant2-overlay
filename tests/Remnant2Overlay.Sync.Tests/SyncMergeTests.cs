@@ -57,6 +57,17 @@ public class SyncMergeTests
     }
 
     [Fact]
+    public void Merge_TakesTheReadingWithRunsOfTheSameSave()
+    {
+        var inventoryOnly = new SyncDocument { Save = new SaveSnapshot { ReadAt = T0, Characters = [new()] } };
+        var full = new SyncDocument { Save = new SaveSnapshot { ReadAt = T0, Characters = [new() { Runs = [new()] }] } };
+
+        Assert.Same(full.Save, SyncMerge.Merge(inventoryOnly, full).Save);
+        Assert.True(SyncMerge.DiffersFrom(SyncMerge.Merge(full, inventoryOnly), inventoryOnly));
+        Assert.False(SyncMerge.DiffersFrom(SyncMerge.Merge(inventoryOnly, full), full));
+    }
+
+    [Fact]
     public void Merge_TakesNewerSaveSnapshotAndAdventurePick()
     {
         var local = new SyncDocument

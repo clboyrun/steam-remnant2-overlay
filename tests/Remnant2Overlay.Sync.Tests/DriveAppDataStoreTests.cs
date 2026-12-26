@@ -23,6 +23,8 @@ public class DriveAppDataStoreTests
                 return Json(Content is null ? """{"files":[]}""" : """{"files":[{"id":"f1"}]}""");
             if (request.Method == HttpMethod.Get && url.Contains("/files/f1?alt=media"))
                 return Json(Content!);
+            if (request.Method == HttpMethod.Get && url.Contains("/files/f1?fields=modifiedTime"))
+                return Json("{\"modifiedTime\":\"2026-12-26T02:22:24.000Z\"}");
             if (request.Method == HttpMethod.Post && url.Contains("uploadType=multipart"))
             {
                 var parts = (MultipartContent)request.Content!;
@@ -63,6 +65,18 @@ public class DriveAppDataStoreTests
         var read = await fresh.DownloadAsync();
         Assert.Equal("phone", read!.UpdatedBy);
         Assert.Equal("World_Fae", read.AdventureWorld!.Value);
+    }
+
+    [Fact]
+    public async Task ModifiedTimeIsReadWithoutDownloading()
+    {
+        var drive = new FakeDrive();
+        var store = new DriveAppDataStore(new HttpClient(drive), _ => Task.FromResult("token-1"));
+        Assert.Null(await store.ModifiedTimeAsync());
+
+        drive.Content = "{}";
+        Assert.Equal("2026-12-26T02:22:24.000Z", await store.ModifiedTimeAsync());
+        Assert.DoesNotContain(drive.Calls, c => c.Contains("alt=media"));
     }
 
     [Fact]

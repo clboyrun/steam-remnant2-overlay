@@ -4,8 +4,9 @@ namespace Remnant2Overlay.Sync;
 public static class SyncMerge
 {
     /// <summary>
-    /// The newer save snapshot wins as a whole (for the same save, the one from the newer overlay); manual marks are merged item by item and the adventure pick as a
-    /// value, each by last change (ties go to local). Neither input is modified.
+    /// The newer save snapshot wins as a whole (for the same save, the one from the newer overlay, then the one with
+    /// run info); manual marks are merged item by item and the adventure pick as a value, each by last change (ties go
+    /// to local). Neither input is modified.
     /// </summary>
     public static SyncDocument Merge(SyncDocument local, SyncDocument? remote)
     {
@@ -40,7 +41,7 @@ public static class SyncMerge
     public static bool DiffersFrom(SyncDocument merged, SyncDocument? remote)
     {
         if (remote is null) return true;
-        if (merged.Save?.ReadAt != remote.Save?.ReadAt || merged.Save?.Reader != remote.Save?.Reader) return true;
+        if (Rank(merged.Save) != Rank(remote.Save)) return true;
         if (merged.AdventureWorld != remote.AdventureWorld) return true;
         if (merged.ManualOverrides.Count != remote.ManualOverrides.Count) return true;
         foreach (var (character, marks) in merged.ManualOverrides)
@@ -59,5 +60,9 @@ public static class SyncMerge
             .ToDictionary(kv => kv.Key, kv => kv.Value.Owned!.Value);
 
     private static SaveSnapshot? Newer(SaveSnapshot? a, SaveSnapshot? b) =>
-        a is null ? b : b is null ? a : (b.ReadAt, b.Reader).CompareTo((a.ReadAt, a.Reader)) > 0 ? b : a;
+        a is null ? b : b is null ? a : Rank(b).CompareTo(Rank(a)) > 0 ? b : a;
+
+    // The overlay can only read the inventory while the game is writing, and reads the same save again with its runs.
+    private static (DateTimeOffset, int, bool) Rank(SaveSnapshot? save) =>
+        save is null ? default : (save.ReadAt, save.Reader, save.Characters.Any(c => c.Runs.Count > 0));
 }
