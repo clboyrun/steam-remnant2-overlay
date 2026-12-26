@@ -40,7 +40,6 @@ public partial class MainWindow : Window
             Left = left;
             Top = top;
         }
-        OpacitySlider.Value = _settings.Opacity;
 
         _reloadDebounce.Tick += (_, _) =>
         {
@@ -61,15 +60,16 @@ public partial class MainWindow : Window
             _syncDebounce.Start();
         };
 
-        _vm.LoadSave(null);
-        WatchSave();
-        Loaded += (_, _) =>
+        // The window shows first, so it's there even if reading the save is slow or fails.
+        Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
+            _vm.LoadSave(null);
+            WatchSave();
             // Fill in any icons missing from the local cache; runs in the background.
             _ = _vm.SyncIconsAsync();
             // Automatic once set up: the first start opens the browser to sign in, later starts reuse the saved token.
             if (PhoneSync.HasClientFile && !_settings.PhoneSyncOff) _ = StartPhoneSyncAsync();
-        };
+        });
     }
 
     private async Task StartPhoneSyncAsync()
@@ -186,18 +186,53 @@ public partial class MainWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         HwndSource.FromHwnd(handle)!.AddHook(WndProc);
         RegisterHotKey(handle, HotkeyId, ModControl | ModShift, VkO);
+
+        MoveOnScreen();
+        if (_settings.Maximized) WindowState = WindowState.Maximized;
+        SystemEvents.DisplaySettingsChanged += DisplaysChanged;
+    }
+
+    private void DisplaysChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(MoveOnScreen);
+
+    /// <summary>Moves the window to the main screen if its title bar isn't on any connected one, e.g. because it was
+    /// last used on a monitor that's off or unplugged.</summary>
+    private void MoveOnScreen()
+    {
+        // Windows keeps a minimized window far outside every screen; it's checked when it's restored.
+        if (WindowState == WindowState.Minimized || !GetWindowRect(new WindowInteropHelper(this).Handle, out var rect)) return;
+        var title = new NativePoint { X = (rect.Left + rect.Right) / 2, Y = rect.Top + 15 };
+        if (MonitorFromPoint(title, MonitorDefaultToNull) != IntPtr.Zero) return;
+
+        WindowState = WindowState.Normal;
+        var screen = SystemParameters.WorkArea;
+        Width = Math.Min(Width, screen.Width);
+        Height = Math.Min(Height, screen.Height);
+        Left = screen.Left + (screen.Width - Width) / 2;
+        Top = screen.Top + (screen.Height - Height) / 2;
+    }
+
+    protected override void OnStateChanged(EventArgs e)
+    {
+        base.OnStateChanged(e);
+        // After Windows has put the window back in place.
+        if (WindowState != WindowState.Minimized) Dispatcher.BeginInvoke(MoveOnScreen);
+    }
+
+    /// <summary>Restores the window if it's minimized, and puts it in front.</summary>
+    public void BringUp()
+    {
+        if (WindowState == WindowState.Minimized) SystemCommands.RestoreWindow(this);
+        MoveOnScreen();
+        Activate();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == WmHotkey && wParam.ToInt32() == HotkeyId)
         {
-            if (IsVisible) Hide();
-            else
-            {
-                Show();
-                Activate();
-            }
+            // Minimized instead of hidden, so it always stays in the taskbar.
+            if (WindowState != WindowState.Minimized) SystemCommands.MinimizeWindow(this);
+            else BringUp();
             handled = true;
         }
         return IntPtr.Zero;
@@ -205,23 +240,20 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        _settings.Opacity = OpacitySlider.Value;
+        // The normal position and size, also while the window is minimized or maximized.
         _settings.Left = Left;
         _settings.Top = Top;
         _settings.Width = Width;
         _settings.Height = Height;
+        _settings.Maximized = WindowState == WindowState.Maximized;
         _settings.Save();
+        SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
         UnregisterHotKey(new WindowInteropHelper(this).Handle, HotkeyId);
         _vm.CancelIconSync();
         _watcher?.Dispose();
         _syncPoll.Stop();
         _syncDebounce.Stop();
         base.OnClosing(e);
-    }
-
-    private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
 
     private void Tile_Click(object sender, MouseButtonEventArgs e)
@@ -274,12 +306,25 @@ public partial class MainWindow : Window
     private void ReextractIcons_Click(object sender, RoutedEventArgs e) => _ = _vm.SyncIconsAsync(force: true);
     private void Reload_Click(object sender, RoutedEventArgs e) => _vm.LoadSave(_settings.ProfilePath);
     private void ClearManual_Click(object sender, RoutedEventArgs e) => _vm.ClearManual();
-    private void Minimize_Click(object sender, RoutedEventArgs e) => Hide();
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
     [DllImport("user32.dll")]
     private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
 
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    private const uint MonitorDefaultToNull = 0;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromPoint(NativePoint point, uint flags);
 }
