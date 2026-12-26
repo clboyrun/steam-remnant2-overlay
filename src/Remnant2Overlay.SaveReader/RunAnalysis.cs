@@ -53,7 +53,12 @@ public sealed record RunItem(
 /// <summary>A boss, miniboss, injectable, dungeon, vendor, world drop or location's free loot.</summary>
 public sealed record RunSource(string Name, string Kind, IReadOnlyList<RunItem> Items);
 
-public sealed record RunLocation(string Name, IReadOnlyList<string> WorldStones, IReadOnlyList<RunSource> Sources);
+/// <param name="Connections">Names of the areas its doors and portals lead to.</param>
+public sealed record RunLocation(
+    string Name,
+    IReadOnlyList<string> WorldStones,
+    IReadOnlyList<RunSource> Sources,
+    IReadOnlyList<string>? Connections = null);
 
 public sealed record RunZone(string World, string Story, bool StoryFinished, IReadOnlyList<RunLocation> Locations);
 
@@ -63,7 +68,8 @@ public sealed record RunInfo(
     string? RespawnPoint,
     IReadOnlyList<RunZone> Zones,
     IReadOnlyList<string> QuestItems,
-    IReadOnlySet<string>? QuestItemIds = null)
+    IReadOnlySet<string>? QuestItemIds = null,
+    RunArea? Area = null)
 {
     public IEnumerable<RunItem> AllItems => Zones.SelectMany(z => z.Locations).SelectMany(l => l.Sources).SelectMany(s => s.Items);
 }
@@ -148,11 +154,9 @@ public static class RunAnalysis
         return character with { OwnedProfileIds = owned, AccountArchetypes = fromAccount };
     }
 
-    private static RunInfo Convert(WorldSlot slot, RolledWorld world) => new(
-        slot,
-        world.Difficulty,
-        world.RespawnPoint?.ToString(),
-        world.AllZones.Select(z => new RunZone(
+    private static RunInfo Convert(WorldSlot slot, RolledWorld world)
+    {
+        var zones = world.AllZones.Select(z => new RunZone(
             z.Name,
             z.Story,
             z.Finished,
@@ -162,9 +166,17 @@ public static class RunAnalysis
                 l.LootGroups.Select(g => new RunSource(
                     g.Name ?? l.Name,
                     g.Type,
-                    g.Items.Select(ConvertItem).ToList())).ToList())).ToList())).ToList(),
-        world.QuestInventory.Select(q => q.LootItem?.Name ?? q.ProfileId).ToList(),
-        world.QuestInventory.Select(q => q.LootItem?.Id).OfType<string>().ToHashSet(StringComparer.Ordinal));
+                    g.Items.Select(ConvertItem).ToList())).ToList(),
+                l.Connections)).ToList())).ToList();
+        return new RunInfo(
+            slot,
+            world.Difficulty,
+            world.RespawnPoint?.ToString(),
+            zones,
+            world.QuestInventory.Select(q => q.LootItem?.Name ?? q.ProfileId).ToList(),
+            world.QuestInventory.Select(q => q.LootItem?.Id).OfType<string>().ToHashSet(StringComparer.Ordinal),
+            AreaGuide.AreaOf(world.RespawnPoint, zones));
+    }
 
     private static RunItem ConvertItem(LootItemExtended item) => new(
         item.Id,

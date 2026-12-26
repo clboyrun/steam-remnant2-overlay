@@ -100,6 +100,34 @@
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+
+        <!-- Rows of the run map and the current area -->
+        <Style x:Key="RunNodeStyle" TargetType="TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="Foreground" Value="#E8E2D6" />
+        </Style>
+        <HierarchicalDataTemplate x:Key="RunNodeTemplate" DataType="{x:Type local:RunNode}" ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" Margin="0,1">
+                <TextBlock x:Name="Dot" Text="● " Visibility="Collapsed" />
+                <TextBlock Text="{Binding Title}" Foreground="#E8E2D6" />
+                <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" FontSize="11"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+            <HierarchicalDataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.Available}">
+                    <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource AvailableBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.NeedsPrerequisite}">
+                    <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource QuestBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.MissedThisRun}">
+                    <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource MissingBrush}" />
+                </DataTrigger>
+            </HierarchicalDataTemplate.Triggers>
+        </HierarchicalDataTemplate>
     </Window.Resources>
 
     <Border Background="{StaticResource Panel}">
@@ -129,6 +157,8 @@
                               ToolTip="Campaign or adventure to plan for" />
                     <ToggleButton Content="Run map" IsChecked="{Binding ShowRunView}" Padding="10,2"
                                   ToolTip="Show the rolled worlds, locations and drop sources" />
+                    <ToggleButton Content="Current area" IsChecked="{Binding ShowAreaView}" Padding="10,2" Margin="6,0,0,0"
+                                  ToolTip="Show the area of your last checkpoint: items, what they need, and where its doors lead" />
                 </WrapPanel>
                 <Border Margin="0,6,0,0" Padding="8,5" CornerRadius="4">
                     <Border.Style>
@@ -289,49 +319,21 @@
             <Grid>
             <TreeView ItemsSource="{Binding RunTree}" Background="Transparent" BorderThickness="0"
                       SelectedItemChanged="RunTree_SelectedItemChanged"
+                      ItemContainerStyle="{StaticResource RunNodeStyle}" ItemTemplate="{StaticResource RunNodeTemplate}"
                       Visibility="{Binding ShowRunView, Converter={StaticResource BoolToVis}}">
-                <TreeView.ItemContainerStyle>
-                    <Style TargetType="TreeViewItem">
-                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                        <Setter Property="Foreground" Value="#E8E2D6" />
-                    </Style>
-                </TreeView.ItemContainerStyle>
-                <TreeView.ItemTemplate>
-                    <HierarchicalDataTemplate DataType="{x:Type local:RunNode}" ItemsSource="{Binding Children}">
-                        <StackPanel Orientation="Horizontal" Margin="0,1">
-                            <TextBlock x:Name="Dot" Text="● " Visibility="Collapsed" />
-                            <TextBlock Text="{Binding Title}" Foreground="#E8E2D6" />
-                            <TextBlock Text="{Binding Detail}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" FontSize="11"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                        <HierarchicalDataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.Available}">
-                                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
-                                <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource AvailableBrush}" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.NeedsPrerequisite}">
-                                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
-                                <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource QuestBrush}" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Status}" Value="{x:Static sr:RunItemStatus.MissedThisRun}">
-                                <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
-                                <Setter TargetName="Dot" Property="Foreground" Value="{StaticResource MissingBrush}" />
-                            </DataTrigger>
-                        </HierarchicalDataTemplate.Triggers>
-                    </HierarchicalDataTemplate>
-                </TreeView.ItemTemplate>
             </TreeView>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ScrollViewer.Style>
-                    <Style TargetType="ScrollViewer">
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ShowRunView}" Value="True">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </ScrollViewer.Style>
+            <DockPanel Visibility="{Binding ShowAreaView, Converter={StaticResource BoolToVis}}">
+                <StackPanel DockPanel.Dock="Top" Margin="2,0,0,8">
+                    <TextBlock Text="{Binding AreaTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding AreaNote}" Foreground="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+                <TreeView ItemsSource="{Binding AreaTree}" Background="Transparent" BorderThickness="0"
+                          SelectedItemChanged="RunTree_SelectedItemChanged"
+                          ItemContainerStyle="{StaticResource RunNodeStyle}" ItemTemplate="{StaticResource RunNodeTemplate}" />
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding ShowTiles, Converter={StaticResource BoolToVis}}">
                 <ItemsControl ItemsSource="{Binding View}" ItemTemplate="{StaticResource TileTemplate}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
