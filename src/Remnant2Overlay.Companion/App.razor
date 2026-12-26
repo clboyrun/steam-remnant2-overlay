@@ -113,17 +113,26 @@
                     {
                         <text>@run.Slot (@run.Difficulty): <b>@Left.Available</b> available now, <b>@Left.Gated</b> need a quest or unlock first.</text>
                     }
+                    @if (Left.AtCass > 0)
+                    {
+                        <text> Cass may have <b>@Left.AtCass</b> more.</text>
+                    }
                 </div>
             }
 
             <nav class="tabs">
                 <button class="@(_tab == "map" ? "on" : "")" @onclick='() => _tab = "map"'>Run map</button>
+                <button class="@(_tab == "rings" ? "on" : "")" @onclick='() => _tab = "rings"'>Rings</button>
                 <button class="@(_tab == "items" ? "on" : "")" @onclick='() => _tab = "items"'>Items</button>
             </nav>
 
             @if (_tab == "map")
             {
                 <RunMap Collection="Current" OpenItem="OpenItem" />
+            }
+            else if (_tab == "rings")
+            {
+                <RingRolls Collection="Current" />
             }
             else
             {
@@ -255,13 +264,15 @@
 
     private Collection Current => _current ??= new Collection(Db, Character, Run, SyncMerge.ActiveOverrides(Sync.Doc, CharacterIndex));
 
-    private (int Available, int Gated) Left
+    // What Cass sells some of the time is counted apart: the save doesn't say whether she has it.
+    private (int Available, int Gated, int AtCass) Left
     {
         get
         {
             var wanted = Run?.Zones.SelectMany(z => z.Locations).SelectMany(l => l.Sources).SelectMany(s => s.Items)
                 .Where(Current.Wanted).ToList() ?? [];
-            return (wanted.Count(i => i.Status == "Available"), wanted.Count(i => i.Status == "NeedsPrerequisite"));
+            int atCass = wanted.Count(i => i.Status == "Available" && Current.ById(i.Id)?.IsRandomStock == true);
+            return (wanted.Count(i => i.Status == "Available") - atCass, wanted.Count(i => i.Status == "NeedsPrerequisite"), atCass);
         }
     }
 

@@ -68,8 +68,11 @@ public static class Labels
         _ => "s-other",
     };
 
-    public static string StatusText(string status) => status switch
+    public static string StatusText(string status, ItemCategory? category = null) => status switch
     {
+        // An archetype is unlocked or it isn't; most aren't tied to the rolled worlds.
+        "Owned" when category == ItemCategory.Archetype => "Unlocked",
+        "NotRolled" or "WorldNotInRun" or "Unknown" when category == ItemCategory.Archetype => "Not unlocked yet",
         "Owned" => "Owned",
         "Available" => "Available this run",
         "NeedsPrerequisite" => "Needs quest/unlock",

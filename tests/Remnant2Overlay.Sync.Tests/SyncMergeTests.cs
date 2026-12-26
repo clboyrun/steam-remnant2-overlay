@@ -44,6 +44,19 @@ public class SyncMergeTests
     }
 
     [Fact]
+    public void Merge_TakesTheNewerOverlaysReadingOfTheSameSave()
+    {
+        var old = new SyncDocument { Save = new SaveSnapshot { ReadAt = T0 } };
+        var updated = new SyncDocument { Save = new SaveSnapshot { ReadAt = T0, Reader = 1 } };
+
+        // Whichever side has it, and the other side needs it uploaded.
+        Assert.Equal(1, SyncMerge.Merge(old, updated).Save!.Reader);
+        Assert.Equal(1, SyncMerge.Merge(updated, old).Save!.Reader);
+        Assert.True(SyncMerge.DiffersFrom(SyncMerge.Merge(updated, old), old));
+        Assert.False(SyncMerge.DiffersFrom(SyncMerge.Merge(old, updated), updated));
+    }
+
+    [Fact]
     public void Merge_TakesNewerSaveSnapshotAndAdventurePick()
     {
         var local = new SyncDocument

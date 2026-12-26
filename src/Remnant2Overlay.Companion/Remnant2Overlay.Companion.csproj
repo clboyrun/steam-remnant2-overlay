@@ -27,6 +27,7 @@
   <ItemGroup>
     <Compile Include="..\Remnant2Overlay.SaveReader\ItemDatabase.cs" Link="Shared\ItemDatabase.cs" />
     <Compile Include="..\Remnant2Overlay.SaveReader\ItemCategory.cs" Link="Shared\ItemCategory.cs" />
+    <Compile Include="..\Remnant2Overlay.SaveReader\ArchetypeUnlocks.cs" Link="Shared\ArchetypeUnlocks.cs" />
     <Compile Include="..\Remnant2Overlay.SaveReader\ProfileReader.cs" Link="Shared\ProfileReader.cs" />
     <Compile Include="..\Remnant2Overlay.SaveReader\SaveFile.cs" Link="Shared\SaveFile.cs" />
     <EmbeddedResource Include="..\Remnant2Overlay.SaveReader\Data\items.json" LogicalName="Remnant2Overlay.Items.json" Link="Shared\items.json" />

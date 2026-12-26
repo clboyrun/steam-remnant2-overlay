@@ -42,7 +42,35 @@ public sealed partial record ItemInfo
 
     /// <summary>Friendly world name, e.g. World_Fae becomes Losomn.</summary>
     [JsonIgnore]
-    public string WorldName => World switch
+    public string WorldName => NameOfWorld(World);
+
+    /// <summary>For random ring and amulet drops, the world (World_Fae) whose locations they can turn up in. That isn't
+    /// always the world they're filed under: the Brawler's Pride is a DLC 1 item that drops in Yaesha.</summary>
+    [JsonIgnore]
+    public string? RandomDropWorldId => DropType == "World" ? DropReference ?? World : null;
+
+    [JsonIgnore]
+    public string? RandomDropWorld => RandomDropWorldId is { } id ? NameOfWorld(id) : null;
+
+    /// <summary>Sold by Cass some of the time. The save doesn't say what she has in stock.</summary>
+    [JsonIgnore]
+    public bool IsRandomStock => DropType == "Vendor" && Note?.Contains("Random chance to be in stock", StringComparison.Ordinal) == true;
+
+    /// <summary>Filed under this world, or a random drop there.</summary>
+    public bool IsFrom(string worldId) => World == worldId || RandomDropWorldId == worldId;
+
+    /// <summary>How to get it: the item list's note, spelled out for the two kinds of random items (drops per location
+    /// and Cass's restock time are from remnant2.wiki.fextralife.com).</summary>
+    [JsonIgnore]
+    public string? HowToGet =>
+        RandomDropWorld is { } world
+            ? $"Random drop in {world}. Most locations there have one random ring or amulet, on a corpse somewhere in the location. "
+              + $"Which ones you get is set when the world is rolled, so roll a new {world} adventure for another chance."
+              + (World?.StartsWith("World_DLC", StringComparison.Ordinal) == true ? $" Part of {WorldName} DLC." : "")
+            : IsRandomStock ? $"{Note}. Her stock changes about every 30 minutes, so check back."
+            : Note;
+
+    private static string NameOfWorld(string? world) => world switch
     {
         "World_Base" => "Any / Ward 13",
         "World_Fae" => "Losomn",

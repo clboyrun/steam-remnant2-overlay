@@ -224,7 +224,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         get
         {
             var inCategory = Tiles.Where(t => _category.Categories.Contains(t.Item.Category!.Value)
-                                              && (_world.World is null || t.Item.World == _world.World)).ToList();
+                                              && (_world.World is null || t.Item.IsFrom(_world.World))).ToList();
             return $"{inCategory.Count(t => t.Owned)} / {inCategory.Count} owned";
         }
     }
@@ -554,7 +554,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 }
                 : item;
 
-        int available = 0, gated = 0;
+        // What Cass sells some of the time is counted apart: the save doesn't say whether she has it.
+        int available = 0, gated = 0, atCass = 0;
+        bool MaybeAtCass(RunItem i) => i.Status == RunItemStatus.Available && tilesById[i.Id].Item.IsRandomStock;
         foreach (var zone in run.Zones)
         {
             var locationNodes = new List<RunNode>();
@@ -565,7 +567,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 {
                     var items = source.Items.Where(Wanted).Select(Effective).ToList();
                     if (items.Count == 0) continue;
-                    available += items.Count(i => i.Status == RunItemStatus.Available);
+                    available += items.Count(i => i.Status == RunItemStatus.Available && !MaybeAtCass(i));
+                    atCass += items.Count(MaybeAtCass);
                     gated += items.Count(i => i.Status == RunItemStatus.NeedsPrerequisite);
                     sourceNodes.Add(new RunNode
                     {
@@ -579,6 +582,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                             {
                                 RunItemStatus.NeedsPrerequisite => $"needs {i.Prerequisite ?? "a quest step"}",
                                 RunItemStatus.MissedThisRun => "already taken or skipped this run",
+                                _ when MaybeAtCass(i) => "may be in stock",
                                 _ => i.HasRequiredMaterial ? "ready to craft" : null,
                             },
                             Status = i.Status,
@@ -613,6 +617,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         RunSummary = NothingLeft
             ? $"Nothing new to collect in this {run.Slot.ToString().ToLowerInvariant()}. Time to reroll."
             : $"{run.Slot} ({run.Difficulty}): {available} available now, {gated} need a quest or unlock first.";
+        if (atCass > 0) RunSummary += $" Cass may have {atCass} more.";
 
         var questLines = run.Zones.Where(z => z.World != "Ward 13")
             .Select(z => $"{z.World}: {z.Story} ({(z.StoryFinished ? "done" : "in progress")})").ToList();
@@ -639,7 +644,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (_category == null) return true;
         if (!_category.Categories.Contains(t.Item.Category!.Value)) return false;
-        if (_world.World is not null && t.Item.World != _world.World) return false;
+        if (_world.World is not null && !t.Item.IsFrom(_world.World)) return false;
         bool show = _show switch
         {
             "Missing" => !t.Owned,

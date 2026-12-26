@@ -69,6 +69,25 @@ public class SaveReaderTests
     }
 
     [Fact]
+    public void Read_CountsArchetypesUnlockedOnTheAccountForEveryCharacter()
+    {
+        const string engram = "/Game/World_Base/Items/Archetypes/Hunter/Engram_Hunter.Engram_Hunter_C";
+        byte[] data = Concat(
+            FString("/Game/_Core/AccountAwards/Archetypes/Award_Hunter.Award_Hunter_C"),
+            FString("/Game/_Core/AccountAwards/Archetypes/Award_Arcanist.Award_Arcanist_C"),
+            FString("/Game/_Core/AccountAwards/AdventureMode/Award_AdventureMode_Fae.Award_AdventureMode_Fae_C"),
+            Character(engram),
+            Character("/Game/World_Base/Items/Armor/Void/Armor_Body_Void.Armor_Body_Void_C"));
+
+        var characters = ProfileReader.Read(data);
+
+        // The first has the engram itself; the award only adds what a character doesn't have.
+        Assert.Equal([("Engram_Hunter", false), ("Engram_Archon", true)], characters[0].Items.Select(i => (i.AssetName, i.FromAccount)));
+        Assert.Equal([("Engram_Hunter", true), ("Engram_Archon", true)],
+            characters[1].InCategory(ItemCategory.Archetype).Select(i => (i.AssetName, i.FromAccount)));
+    }
+
+    [Fact]
     public void Read_RealProfile_WhenAvailable()
     {
         // Set REMNANT2_PROFILE to a copy of a real profile.sav to run this against real data.
@@ -141,6 +160,21 @@ public class ItemDatabaseTests
         Assert.Equal("Bruiser Bodyplate", db.Find("Armor_Body_Challenger")?.DisplayName);
         Assert.Equal("Hunter", db.Find("Engram_Hunter")?.DisplayName);
         Assert.Equal("Ranged Damage", db.Find("RelicFragment_RangedDamage")?.DisplayName);
+    }
+
+    [Fact]
+    public void RandomDrops_SayWhichWorldAndHow()
+    {
+        var db = ItemDatabase.LoadEmbedded();
+
+        Assert.All(db.Items.Where(i => i.DropType == "World"), i => Assert.Contains(i.RandomDropWorld, new[] { "Losomn", "Yaesha", "N'Erud" }));
+        var ring = db.Find("Ring_BrawlersPride")!;
+        Assert.Equal("Yaesha", ring.RandomDropWorld);
+        Assert.True(ring.IsFrom("World_Jungle") && ring.IsFrom("World_DLC1") && !ring.IsFrom("World_Fae"));
+        Assert.Contains("The Awakened King DLC", ring.HowToGet);
+        Assert.True(db.Find("Ring_BlessedRing")!.IsRandomStock);
+        Assert.False(db.Find("Ring_FireStone")!.IsRandomStock);
+        Assert.All(db.Items.Where(i => i.Category == ItemCategory.Ring), i => Assert.False(string.IsNullOrEmpty(i.HowToGet)));
     }
 
     [Fact]
@@ -232,6 +266,67 @@ public class RunAnalysisTests
 
         Assert.Equal(RunItemStatus.NeedsPrerequisite, status.Status);
         Assert.Contains("Veteran", status.Reason);
+    }
+
+    [Fact]
+    public void WithArchetypes_CountsEquippedAndAccountUnlocks()
+    {
+        var run = Run();
+        // Medic, Summoner and Invoker are the ones the analyzer's own award list swaps around.
+        var character = Character(run, "Engram_Hunter") with { AccountAwards = new HashSet<string> { "Award_Hunter", "Award_Medic", "Award_AdventureMode_Fae" } };
+
+        character = RunAnalysis.WithArchetypes(Db, ["Challenger", ""], character);
+        var statuses = RunAnalysis.Evaluate(Db, character, run).Where(s => s.Item.Category == ItemCategory.Archetype).ToDictionary(s => s.Item.Id);
+
+        Assert.Equal(["Engram_Challenger", "Engram_Hunter", "Engram_Medic"],
+            statuses.Values.Where(s => s.Status == RunItemStatus.Owned).Select(s => s.Item.Id).Order());
+        Assert.Equal(["Engram_Medic"], character.AccountArchetypes!);
+        Assert.Contains("Wallace", statuses["Engram_Medic"].Reason);
+        Assert.Equal("Owned", statuses["Engram_Hunter"].Reason);
+        Assert.Equal("Not unlocked yet", statuses["Engram_Gunslinger"].Reason);
+    }
+
+    [Fact]
+    public void WithArchetypes_KnowsEveryArchetypeAward()
+    {
+        string[] awards = ["Alchemist", "Arcanist", "Challenger", "Engineer", "Explorer", "Gunslinger", "Handler", "Hunter",
+            "Invader", "Invoker", "Medic", "Ritualist", "Summoner", "Warden"];
+
+        var engrams = ArchetypeUnlocks.FromAwards(awards.Select(a => "Award_" + a), Db).ToHashSet();
+
+        Assert.Equal(Db.Items.Where(i => i.Category == ItemCategory.Archetype).Select(i => i.AssetName).ToHashSet(), engrams);
+    }
+
+    [Fact]
+    public void Evaluate_TellsRolledRingsFromPossibleOnes()
+    {
+        var run = new RunInfo(lib.remnant2.analyzer.Enums.WorldSlot.Adventure, "Survivor", null,
+            [
+                new RunZone("Losomn", "The One True King", false,
+                    [new RunLocation("Morrow Parish", [], [new RunSource("Alchemy Stone", "World Drop", [Item("Ring_AlchemyStone", RunItemStatus.Available)])]),
+                     new RunLocation("Ironborough", [], [new RunSource("Dread Font", "World Drop", [Item("Ring_DreadFont", RunItemStatus.MissedThisRun)])])]),
+                new RunZone("Ward 13", "Ward 13", false,
+                    [new RunLocation("Ward 13", [], [new RunSource("Cass", "Vendor", [Item("Ring_BlessedRing", RunItemStatus.Available)]),
+                                                     new RunSource("Reggie", "Vendor", [Item("Ring_FireStone", RunItemStatus.Available)])])]),
+            ], []);
+
+        var rings = RunAnalysis.Evaluate(Db, Character(run, "Ring_AlchemyStone"), run).Where(s => s.Item.Category == ItemCategory.Ring).ToDictionary(s => s.Item.Id);
+
+        // Owned or not, it's in the run, and the location is the save's.
+        Assert.Equal((RunItemStatus.Owned, RollPresence.Present), (rings["Ring_AlchemyStone"].Status, rings["Ring_AlchemyStone"].Roll));
+        Assert.Equal("Losomn › Morrow Parish (random drop)", rings["Ring_AlchemyStone"].Where);
+        Assert.Equal(RollPresence.Taken, rings["Ring_DreadFont"].Roll);
+        Assert.Equal(RollPresence.PossibleNotRolled, rings["Ring_BoosterRing"].Roll);
+        // DLC items drop in the world the item list says, not the one their DLC is set in.
+        Assert.Equal(RollPresence.PossibleNotRolled, rings["Ring_BlackSpinel"].Roll); // DLC 2, drops in Losomn
+        Assert.Equal(RollPresence.WorldNotInRun, rings["Ring_BrawlersPride"].Roll); // DLC 1, drops in Yaesha
+        Assert.Contains("Yaesha", rings["Ring_BrawlersPride"].Reason);
+        // Fixed rings need their place to roll.
+        Assert.Equal(RollPresence.PlaceNotRolled, rings["Ring_SingedRing"].Roll);
+        // Cass's stock isn't in the save, so it's never more than possible.
+        Assert.Equal(RollPresence.RandomStock, rings["Ring_BlessedRing"].Roll);
+        Assert.StartsWith("Possible", rings["Ring_BlessedRing"].Reason);
+        Assert.Equal(RollPresence.NotFromRoll, rings["Ring_FireStone"].Roll);
     }
 
     [Fact]

@@ -3,7 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace Remnant2Overlay.SaveReader;
 
-public sealed record OwnedItem(string AssetName, string AssetPath, ItemCategory Category);
+/// <param name="FromAccount">An archetype unlocked on the account whose engram this character doesn't have.</param>
+public sealed record OwnedItem(string AssetName, string AssetPath, ItemCategory Category, bool FromAccount = false);
 
 public sealed record CharacterInventory(int Index, IReadOnlyList<OwnedItem> Items)
 {
@@ -18,7 +19,8 @@ public sealed record CharacterInventory(int Index, IReadOnlyList<OwnedItem> Item
 /// This does not fully parse the Unreal object graph. Each character is a nested blob that starts
 /// with the Character_Master_Player class path and ends with its own name table, where the class
 /// name appears again as a bare length-prefixed string. Owned items are the item asset paths that
-/// appear between those two markers.
+/// appear between those two markers. Archetypes unlocked on the account are listed once for the whole file, as awards
+/// (Award_Hunter), and count for every character.
 /// </remarks>
 public static partial class ProfileReader
 {
@@ -31,6 +33,11 @@ public static partial class ProfileReader
 
     [GeneratedRegex(@"/Game/[\x21-\x7E]+?\.([A-Za-z0-9_]+)_C(?=\x00)")]
     private static partial Regex ClassPathRegex();
+
+    [GeneratedRegex(@"/Game/[\x21-\x7E]+?/(Award_[A-Za-z]+)\.\1_C(?=\x00)")]
+    private static partial Regex AwardPathRegex();
+
+    private static readonly Lazy<ItemDatabase> Db = new(ItemDatabase.LoadEmbedded);
 
     public static IReadOnlyList<CharacterInventory> ReadFile(string profilePath) =>
         Read(SaveFile.Decompress(profilePath));
@@ -53,8 +60,14 @@ public static partial class ProfileReader
             offset = end;
         }
 
-        return characters;
+        var unlocked = ArchetypeUnlocks.FromAwards(
+            AwardPathRegex().Matches(Encoding.Latin1.GetString(decompressed)).Select(m => m.Groups[1].Value), Db.Value).ToList();
+        return unlocked.Count == 0 ? characters : characters.Select(c => c with { Items = [.. c.Items, .. FromAccount(c, unlocked)] }).ToList();
     }
+
+    private static IEnumerable<OwnedItem> FromAccount(CharacterInventory character, IEnumerable<string> unlocked) =>
+        unlocked.Where(asset => character.Items.All(i => i.AssetName != asset))
+            .Select(asset => new OwnedItem(asset, Db.Value.Find(asset)!.ProfileId, ItemCategory.Archetype, FromAccount: true));
 
     internal static IReadOnlyList<OwnedItem> ExtractItems(byte[] data, int begin, int end)
     {

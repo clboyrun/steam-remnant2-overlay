@@ -51,7 +51,16 @@ public sealed record Stamped<T>(T Value, DateTimeOffset UpdatedAt);
 /// <summary>What the overlay read from the save, ready to show without the game's files.</summary>
 public sealed class SaveSnapshot
 {
+    /// <summary>
+    /// Raise when the overlay starts reading more from the same save, so an updated overlay replaces what an older
+    /// one uploaded without waiting for the game to save again.
+    /// </summary>
+    public const int CurrentReader = 1;
+
     public DateTimeOffset ReadAt { get; set; }
+
+    /// <summary>The <see cref="CurrentReader"/> of the overlay that read the save; 0 from before it was written.</summary>
+    public int Reader { get; set; }
 
     /// <summary>The overlay's status line, e.g. when it could only read the inventory.</summary>
     public string? Status { get; set; }
@@ -66,6 +75,10 @@ public sealed class CharacterSnapshot
 
     /// <summary>Asset names (Ring_AkariWarBand) of tracked items this character owns.</summary>
     public List<string> Owned { get; set; } = [];
+
+    /// <summary>The archetypes in <see cref="Owned"/> that are only unlocked on the account (Engram_Hunter): this
+    /// character can buy the engram from Wallace.</summary>
+    public List<string> AccountArchetypes { get; set; } = [];
 
     /// <summary>Campaign or Adventure: the run being played.</summary>
     public string? ActiveSlot { get; set; }
@@ -87,10 +100,17 @@ public sealed class RunSnapshot
 
     /// <summary>Status of every tracked item this character doesn't own, by asset name.</summary>
     public Dictionary<string, ItemStatusSnapshot> Items { get; set; } = [];
+
+    /// <summary>Whether each ring is in this run, by asset name, owned ones included. Null from an overlay that
+    /// didn't work this out yet.</summary>
+    public Dictionary<string, RollSnapshot>? Rings { get; set; }
 }
 
 /// <summary>Status names match Remnant2Overlay.SaveReader.RunItemStatus (Available, NeedsPrerequisite, …).</summary>
 public sealed record ItemStatusSnapshot(string Status, string Reason, string? Where);
+
+/// <summary>Roll names match Remnant2Overlay.SaveReader.RollPresence (Present, PossibleNotRolled, …).</summary>
+public sealed record RollSnapshot(string Roll, string? Where);
 
 public sealed record ZoneSnapshot(string World, string Story, bool StoryFinished, List<LocationSnapshot> Locations);
 

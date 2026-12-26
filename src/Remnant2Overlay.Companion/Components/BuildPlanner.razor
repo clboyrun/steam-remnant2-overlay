@@ -85,7 +85,7 @@ else
             int at = i;
             var archetype = _db.Find(build.Archetypes[at]);
             <SlotPicker Label="@(at == 0 ? "Primary archetype" : "Secondary archetype")" Items="Archetypes(build, at)" Value="@build.Archetypes[at]"
-                        ValueChanged="v => Set(() => { build.Archetypes[at] = v; build.Skills[at] = null; })" ShowDetail="false" />
+                        ValueChanged="v => Set(() => { build.Archetypes[at] = v; build.Skills[at] = null; })" ShowDetail="false" Character="col" OwnedOnly="_ownedOnly" />
             @if (archetype is not null)
             {
                 <SlotPicker Label="@($"{archetype.Name} skill")" Items="@(_db.Of("skill").Where(s => s.LinkedArchetype == archetype.Name))"

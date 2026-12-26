@@ -43,8 +43,8 @@ public sealed class ItemTileViewModel : INotifyPropertyChanged
         {
             var lines = new List<string> { Name, $"{CategoryName} · {Item.WorldName}", "", _reason };
             if (_where is not null) lines.Add(_where);
-            if (Item.DropType is not null) lines.Add($"Source: {Item.DropType} – {Item.DropReference}");
-            if (Item.Note is not null) lines.Add(Item.Note);
+            if (Item.DropType is not null && Item.RandomDropWorld is null) lines.Add($"Source: {Item.DropType} – {Item.DropReference}");
+            if (Item.HowToGet is { } how) lines.Add(how);
             if (_manualOverride is not null) lines.Add("(marked manually)");
             return string.Join(Environment.NewLine, lines);
         }

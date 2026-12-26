@@ -46,6 +46,11 @@ Run the game in **borderless windowed** mode so the overlay can sit on top of it
   Hover for the reason and exact location. **Run map** shows the rolled worlds, locations (with world
   stones), bosses, events, dungeons and vendors that still have something for you. The banner says when a
   run has nothing new left, and the line below it shows story progress and quest items held.
+- **Archetypes** count as owned when the character has the engram or has the archetype equipped, and when the archetype
+  is unlocked on your account. In that last case the details say to buy the engram from Wallace in Ward 13.
+- **Random rings and amulets**: the save names the random drops in each location of the run, so they show as available
+  with their location, or as possible in that world but not in this run. Cass's stock isn't in the save, so what she
+  sells some of the time only shows as possible.
 - **Item details**: click a tile (or an item in the Run map) to open a side panel with its requirements and quest
   info: each prerequisite marked ✓ have / ✗ missing, the crafting material, where it drops in this run, whether
   you've finished the quest or event it comes from, and the how-to-get-it note. Right-click opens details in manual mode.
@@ -60,6 +65,9 @@ Drive's hidden **app data** folder: only this app can read it, it doesn't show u
 count against anything you can see. The overlay uploads after every refresh and manual change and checks for
 the phone's changes every minute; the phone syncs when you open it or tap **Sync**. Manual marks made on both sides
 are merged item by item (the later change wins).
+
+The **Rings** tab sorts every ring by where it stands in the run: in it (with the location), possible in a world you
+rolled but not in this run, maybe at Cass, already taken, or from a place or world you didn't roll.
 
 ### One-time Google Cloud setup
 
@@ -117,7 +125,7 @@ The companion also works on its own for players who can't run the overlay, such 
 - Characters are kept in that browser only. **Characters → Save backup** downloads them as a file, and **Import
   file…** loads that file on another phone or browser (the newer copy of each character wins).
 - Steam players without the overlay can import `profile.sav` instead of ticking by hand; every character in the save
-  becomes a character in the app. Console save files aren't readable this way.
+  becomes a character in the app, with the archetypes unlocked on your account. Console save files aren't readable this way.
 
 Switching back to **PC with overlay** keeps the console characters; the two modes don't share data.
 

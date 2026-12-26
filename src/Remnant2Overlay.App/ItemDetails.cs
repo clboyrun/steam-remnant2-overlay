@@ -21,7 +21,7 @@ public sealed class ItemDetails
         Status = tile.DisplayStatus;
         Reason = tile.IsManual ? $"{tile.Reason} (marked {(tile.Owned ? "owned" : "missing")} manually)" : tile.Reason;
         Where = tile.Where;
-        Note = item.Note;
+        Note = item.HowToGet;
 
         if (item.DropType is not null)
         {
@@ -29,7 +29,7 @@ public sealed class ItemDetails
             Source = item.DropType switch
             {
                 "Vendor" => $"Sold by {reference}",
-                "World" => $"Random drop in {reference.Replace("World_", "")}",
+                "World" => $"Random drop in {item.RandomDropWorld}",
                 "Global" => "Random drop anywhere",
                 "Start" => "Starting gear",
                 _ => reference.Length == 0 ? item.DropType : $"{item.DropType}: {reference}",
