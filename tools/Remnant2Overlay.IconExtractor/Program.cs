@@ -1,4 +1,3 @@
-using System.IO.Compression;
 using Remnant2Overlay.Icons;
 using Remnant2Overlay.SaveReader;
 
@@ -9,8 +8,9 @@ using Remnant2Overlay.SaveReader;
 //                                 [--usmap <file>] [--aes <0x key>] [--list] [--maps] [--force]
 //
 // --list   only prints every texture whose name contains "icon", which helps when matching fails.
-// --maps   makes a zip on the desktop with the names and small copies of the game's map-like pictures and a copy of
-//          your saves, for working out how to show area maps. Nothing is sent anywhere.
+// --maps   makes a zip on the desktop with what's needed to work out area maps: file names, positions and outlines from
+//          the levels, quest and level data, small copies of map-like pictures, and a copy of your saves. Nothing is
+//          sent anywhere.
 // --force  clears the cache first and extracts everything again.
 
 string? paks = null, outDir = null, usmap = null, aes = null, game = null;
@@ -61,31 +61,29 @@ if (list)
 
 if (maps)
 {
-    string folder = Directory.CreateTempSubdirectory("remnant2-maps").FullName;
-    using (var log = new StreamWriter(Path.Combine(folder, "log.txt")))
-    using (var extractor = new IconExtractor(options))
-    {
-        Console.WriteLine("Looking for map pictures in the game files (can take a few minutes)…");
-        void Log(string message) { log.WriteLine(message); if (!message.StartsWith("error")) Console.WriteLine(message); }
-        Log($"usmap: {usmap is not null}");
-        File.WriteAllLines(Path.Combine(folder, "map-files.txt"), extractor.FindMapPictures(Path.Combine(folder, "pictures"), 60, Log));
-        if (extractor.NeedsMappings) Log("Some files need a mappings file (.usmap) to be read.");
-    }
-
-    string saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Saved Games", "Remnant2", "Steam");
-    var profile = Directory.Exists(saves)
-        ? Directory.EnumerateFiles(saves, "profile.sav", SearchOption.AllDirectories).MaxBy(File.GetLastWriteTimeUtc)
+    string saveRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Saved Games", "Remnant2", "Steam");
+    var profile = Directory.Exists(saveRoot)
+        ? Directory.EnumerateFiles(saveRoot, "profile.sav", SearchOption.AllDirectories).MaxBy(File.GetLastWriteTimeUtc)
         : null;
-    if (profile is null) Console.WriteLine($"No saves found under {saves}.");
-    else
-        foreach (string save in Directory.EnumerateFiles(Path.GetDirectoryName(profile)!, "*.sav"))
-            File.Copy(save, Path.Combine(Directory.CreateDirectory(Path.Combine(folder, "saves")).FullName, Path.GetFileName(save)));
+    if (profile is null) Console.WriteLine($"No saves found under {saveRoot}.");
+    var saves = profile is null ? [] : Directory.EnumerateFiles(Path.GetDirectoryName(profile)!, "*.sav").ToList();
 
-    string zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "remnant2-map-check.zip");
-    File.Delete(zip);
-    ZipFile.CreateFromDirectory(folder, zip);
-    Directory.Delete(folder, recursive: true);
-    Console.WriteLine($"Done: {zip} ({new FileInfo(zip).Length / 1_000_000.0:0.0} MB)");
+    string zip = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "remnant2-map-data.zip");
+    Console.WriteLine("Opening the game files. The whole thing can take up to 25 minutes.");
+    using (var collector = new MapCollector(options, saves, Console.WriteLine))
+    {
+        if (!collector.Collect(zip))
+        {
+            File.Delete(zip);
+            Console.WriteLine($"""
+
+                STOPPED: the game's files can only be read with a mappings file (.usmap), and {(usmap is null ? "none was found" : $"{usmap} doesn't fit this game version")}.
+                The README's "Mappings file" section has the steps to make one. Then run this again.
+                """);
+            return 2;
+        }
+    }
+    Console.WriteLine($"DONE: {zip} ({new FileInfo(zip).Length / 1_000_000.0:0.0} MB)");
     return 0;
 }
 
